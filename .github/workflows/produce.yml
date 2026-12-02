@@ -30,8 +30,11 @@ jobs:
         with: { python-version: "3.12" }
       - name: check for work
         id: check
+        env: { HEAD_MSG: "${{ github.event.head_commit.message }}" }
         run: |
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then echo "run=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          # an owner commit whose message contains [run] starts one production pass (test hook, no token needed)
+          if [ "${{ github.event_name }}" = "push" ] && printf '%s' "$HEAD_MSG" | grep -qF '[run]'; then echo "run=true" >> "$GITHUB_OUTPUT"; exit 0; fi
           python studio/worker.py --check
       - name: restore sound library
         if: steps.check.outputs.run == 'true'
