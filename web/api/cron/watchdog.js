@@ -20,7 +20,6 @@ async function gh(path, opts = {}) {
 async function usage(day, db) {
   const out = { day, at: nowIso() };
   try {
-    // runs created on this UTC day (the cron runs shortly after the Baghdad day starts, so "yesterday" in UTC is the full day)
     const r = await gh(`/actions/runs?per_page=100&created=${day}`);
     if (r.ok) {
       const j = await r.json();
@@ -63,9 +62,7 @@ export default async function handler(req, res) {
   const rec = { wakes: 0, checks: 0, ...((db0.watchdog.days || {})[today] || {}) };
   rec.checks += 1; rec.last_check = nowIso();
   const notes = [];
-  const lateHour = new Date().getUTCHours(); // the daily episode is due after 01:00 Baghdad (22:00 UTC)
 
-  // 1. did today's production happen?
   const beatAge = run.heartbeat_at ? (Date.now() - new Date(run.heartbeat_at)) / 60e3 : Infinity;
   const running = run.status === 'running' && beatAge < 15;
   let action = 'none';
@@ -85,8 +82,7 @@ export default async function handler(req, res) {
   if (action === 'limit') notes.push({ level: 'bad', title: 'المراقب: بلغت إعادة المحاولة حدها اليومي', body: 'لم يكتمل إنتاج اليوم بعد 3 محاولات؛ راجع سجل الأخطاء' });
   if (action.startsWith('dispatch_failed')) notes.push({ level: 'bad', title: 'المراقب: تعذّر إيقاظ المحرك', body: action });
 
-  // 2 + 3. once a day: usage record and backup
-  const out = { ok: true, today, action, hour_utc: lateHour };
+  const out = { ok: true, today, action };
   let u = null;
   if (!rec.usage_done) {
     u = await usage(new Date(Date.now() - 864e5).toISOString().slice(0, 10), db0);

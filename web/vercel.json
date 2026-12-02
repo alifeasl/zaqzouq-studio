@@ -1,48 +1,12 @@
 {
- "functions": {
-  "api/stream.js": {
-   "maxDuration": 60
-  },
-  "api/cron/watchdog.js": {
-   "maxDuration": 60
-  },
-  "api/**/*.js": {
-   "maxDuration": 30
-  }
- },
+ "functions": { "api/stream.js": { "maxDuration": 60 }, "api/cron/watchdog.js": { "maxDuration": 60 }, "api/**/*.js": { "maxDuration": 30 } },
  "crons": [
-  {
-   "path": "/api/cron/watchdog",
-   "schedule": "20 22 * * *"
-  },
-  {
-   "path": "/api/cron/watchdog",
-   "schedule": "40 1 * * *"
-  }
+  { "path": "/api/cron/watchdog", "schedule": "20 22 * * *" },
+  { "path": "/api/cron/watchdog", "schedule": "40 1 * * *" }
  ],
- "headers": [
-  {
-   "source": "/(.*)",
-   "headers": [
-    {
-     "key": "X-Frame-Options",
-     "value": "DENY"
-    },
-    {
-     "key": "Referrer-Policy",
-     "value": "no-referrer"
-    },
-    {
-     "key": "X-Content-Type-Options",
-     "value": "nosniff"
-    }
-   ]
-  }
- ],
- "rewrites": [
-  {
-   "source": "/",
-   "destination": "/api/page"
-  }
- ]
+ "headers": [{ "source": "/(.*)", "headers": [
+  { "key": "X-Frame-Options", "value": "DENY" },
+  { "key": "Referrer-Policy", "value": "no-referrer" },
+  { "key": "X-Content-Type-Options", "value": "nosniff" } ] }],
+ "rewrites": [{ "source": "/", "destination": "/api/page" }]
 }

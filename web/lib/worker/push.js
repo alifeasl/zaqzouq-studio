@@ -1,5 +1,5 @@
 // Worker -> control room. Everything in one database write. A run's full event log is archived to logs/DAY.json once, at its end.
-import { isWorker, body, updateDB, readJSON, writeJSON, P, nowIso, note } from '../../lib/store.js';
+import { isWorker, body, updateDB, readJSON, writeJSON, P, nowIso, note } from '../store.js';
 export default async function handler(req, res) {
   if (!(await isWorker(req))) return res.status(401).end();
   const b = await body(req);

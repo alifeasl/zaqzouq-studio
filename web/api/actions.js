@@ -1,4 +1,4 @@
-// GitHub Actions status for the control room (public repository API; cached in memory for 60 s per instance).
+// GitHub Actions status for the control room (public repository API; cached in memory for 120 s per instance).
 import { isOwner, loadDB } from '../lib/store.js';
 let cache = null, at = 0;
 async function gh(path) {
@@ -23,7 +23,7 @@ export default async function handler(req, res) {
     try { const c = await gh('/actions/cache/usage'); out.cache = { bytes: c.active_caches_size_in_bytes, count: c.active_caches_count }; } catch (e) { out.cache = null; }
     try { const rp = await gh(''); out.visibility = rp.visibility; } catch (e) { out.visibility = null; }
   } catch (e) { out.error = String(e.message || e); }
-  // store size: from the media records (no list call; list() is a paid-tier "advanced operation" beyond the free quota)
+  // store size: from the media records (no list call; list() counts against the free monthly operations)
   try {
     const db = await loadDB(30e3);
     out.store = { files: db.media.length, bytes: db.media.reduce((a, m) => a + (m.size || 0), 0), from: 'media records' };

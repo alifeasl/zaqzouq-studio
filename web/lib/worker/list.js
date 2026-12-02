@@ -1,4 +1,4 @@
-import { isWorker, body } from '../../lib/store.js';
+import { isWorker, body } from '../store.js';
 import { list } from '@vercel/blob';
 export default async function handler(req, res) {
   if (!(await isWorker(req))) return res.status(401).end();
