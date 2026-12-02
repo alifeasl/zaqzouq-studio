@@ -1,0 +1,124 @@
+{
+ "slug": "share-the-ball",
+ "title_ar": "نتشارك الكرة",
+ "title_en": "Let's Share the Ball!",
+ "lesson_ar": "نتشارك ألعابنا وننتظر دورنا",
+ "lesson_en": "We share our toys and wait our turn",
+ "playlist": "PLTKVJn6rgZaI",
+ "tags": [
+  "المشاركة",
+  "اللعب مع الأصدقاء",
+  "sharing for kids",
+  "زقزوق",
+  "أغاني أطفال",
+  "تعليم الأطفال",
+  "Arabic for kids",
+  "kids cartoon"
+ ],
+ "beats": [
+  {
+   "type": "intro_pop"
+  },
+  {
+   "type": "enter",
+   "who": "lulu",
+   "from": "left",
+   "caption_ar": "لولو هنا!",
+   "caption_en": "Lulu is here!"
+  },
+  {
+   "type": "enter",
+   "who": "timo",
+   "from": "right",
+   "caption_ar": "تيمو جاب الكورة!",
+   "caption_en": "Timo brought the ball!"
+  },
+  {
+   "type": "ball_bonk"
+  },
+  {
+   "type": "lesson",
+   "ar": "ننتظر دورنا باللعب",
+   "en": "We wait for our turn"
+  },
+  {
+   "type": "count",
+   "item": "ball",
+   "n": 5,
+   "done_ar": "خمس كرات!",
+   "done_en": "Five balls!"
+  },
+  {
+   "type": "dance",
+   "bars": 4,
+   "caption_ar": "دور لولو! دور تيمو!",
+   "caption_en": "Lulu's turn! Timo's turn!"
+  },
+  {
+   "type": "peekaboo",
+   "caption_ar": "الكورة عند زقزوق؟",
+   "caption_en": "Does Zaqzouq have it?"
+  },
+  {
+   "type": "count",
+   "item": "star",
+   "n": 8,
+   "done_ar": "ثماني نجوم!",
+   "done_en": "Eight stars!"
+  },
+  {
+   "type": "lesson",
+   "ar": "اللعب أحلى مع الأصدقاء",
+   "en": "Playing is better with friends"
+  },
+  {
+   "type": "dance",
+   "bars": 6,
+   "caption_ar": "كلنا نلعب!",
+   "caption_en": "We all play!"
+  },
+  {
+   "type": "count",
+   "item": "star",
+   "n": 5,
+   "done_ar": "خمس نجوم!",
+   "done_en": "Five stars!"
+  },
+  {
+   "type": "dance",
+   "bars": 6,
+   "caption_ar": "هيا نرقص!",
+   "caption_en": "Let's dance!"
+  },
+  {
+   "type": "count",
+   "item": "heart",
+   "n": 4,
+   "done_ar": "أربعة قلوب!",
+   "done_en": "Four hearts!"
+  },
+  {
+   "type": "goodbye",
+   "caption_ar": "باي باي!",
+   "caption_en": "Bye bye!"
+  }
+ ],
+ "shorts": [
+  {
+   "beats": [
+    5,
+    6
+   ],
+   "hook_ar": "عدّ مع زقزوق!",
+   "hook_en": "Count with Zaqzouq!"
+  },
+  {
+   "beats": [
+    3,
+    4
+   ],
+   "hook_ar": "زقزوق المضحك!",
+   "hook_en": "Funny Zaqzouq!"
+  }
+ ]
+}

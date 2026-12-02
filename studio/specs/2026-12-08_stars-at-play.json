@@ -1,0 +1,127 @@
+{
+ "slug": "stars-at-play",
+ "title_ar": "نجوم ورقص",
+ "title_en": "Stars and Dancing!",
+ "lesson_ar": "نتحرك ونرقص لنكون أصحاء",
+ "lesson_en": "We move and dance to stay healthy",
+ "playlist": "PLfDmjnGiyGu4",
+ "tags": [
+  "رياضة للأطفال",
+  "رقص أطفال",
+  "exercise for kids",
+  "زقزوق",
+  "أغاني أطفال",
+  "تعليم الأطفال",
+  "Arabic for kids",
+  "kids cartoon"
+ ],
+ "beats": [
+  {
+   "type": "intro_pop"
+  },
+  {
+   "type": "enter",
+   "who": "timo",
+   "from": "left",
+   "caption_ar": "مرحباً تيمو!",
+   "caption_en": "Hi Timo!"
+  },
+  {
+   "type": "enter",
+   "who": "lulu",
+   "from": "right",
+   "caption_ar": "مرحباً لولو!",
+   "caption_en": "Hi Lulu!"
+  },
+  {
+   "type": "dance",
+   "bars": 6,
+   "caption_ar": "هيا نتحرك!",
+   "caption_en": "Let's move!"
+  },
+  {
+   "type": "count",
+   "item": "star",
+   "n": 10,
+   "done_ar": "عشر نجوم!",
+   "done_en": "Ten stars!"
+  },
+  {
+   "type": "ball_bonk"
+  },
+  {
+   "type": "lesson",
+   "ar": "الحركة تجعل أجسامنا قوية",
+   "en": "Moving makes our bodies strong"
+  },
+  {
+   "type": "colors",
+   "list": [
+    {
+     "ar": "أزرق",
+     "en": "Blue",
+     "hex": "#4DA3FF"
+    },
+    {
+     "ar": "أصفر",
+     "en": "Yellow",
+     "hex": "#FFD93B"
+    },
+    {
+     "ar": "بنفسجي",
+     "en": "Purple",
+     "hex": "#9B6BFF"
+    }
+   ]
+  },
+  {
+   "type": "dance",
+   "bars": 6,
+   "caption_ar": "قفزة! قفزة!",
+   "caption_en": "Jump! Jump!"
+  },
+  {
+   "type": "count",
+   "item": "star",
+   "n": 5,
+   "done_ar": "خمس نجوم!",
+   "done_en": "Five stars!"
+  },
+  {
+   "type": "dance",
+   "bars": 6,
+   "caption_ar": "هيا نرقص!",
+   "caption_en": "Let's dance!"
+  },
+  {
+   "type": "count",
+   "item": "heart",
+   "n": 4,
+   "done_ar": "أربعة قلوب!",
+   "done_en": "Four hearts!"
+  },
+  {
+   "type": "goodbye",
+   "caption_ar": "باي باي!",
+   "caption_en": "Bye bye!"
+  }
+ ],
+ "shorts": [
+  {
+   "beats": [
+    4,
+    4
+   ],
+   "hook_ar": "عدّ مع زقزوق!",
+   "hook_en": "Count with Zaqzouq!"
+  },
+  {
+   "beats": [
+    5,
+    6
+   ],
+   "hook_ar": "زقزوق المضحك!",
+   "hook_en": "Funny Zaqzouq!"
+  }
+ ]
+}

@@ -1,0 +1,142 @@
+{
+ "slug": "tidy-up-hearts",
+ "title_ar": "نرتب ألعابنا",
+ "title_en": "Tidy Up Time!",
+ "lesson_ar": "بعد اللعب نرتب ألعابنا",
+ "lesson_en": "After playing we tidy up our toys",
+ "playlist": "PLTKVJn6rgZaI",
+ "tags": [
+  "ترتيب الألعاب",
+  "عادات جميلة",
+  "tidy up song",
+  "زقزوق",
+  "أغاني أطفال",
+  "تعليم الأطفال",
+  "Arabic for kids",
+  "kids cartoon"
+ ],
+ "beats": [
+  {
+   "type": "peekaboo",
+   "dur": 3.4,
+   "caption_ar": "بوو!",
+   "caption_en": "Boo!"
+  },
+  {
+   "type": "enter",
+   "who": "lulu",
+   "from": "left",
+   "caption_ar": "لولو جاءت!",
+   "caption_en": "Lulu is here!"
+  },
+  {
+   "type": "enter",
+   "who": "timo",
+   "from": "right",
+   "caption_ar": "تيمو جاء!",
+   "caption_en": "Timo is here!"
+  },
+  {
+   "type": "hello",
+   "caption_ar": "أهلاً أصدقائي!",
+   "caption_en": "Hello my friends!"
+  },
+  {
+   "type": "ball_bonk"
+  },
+  {
+   "type": "lesson",
+   "ar": "نرتب الألعاب بعد اللعب",
+   "en": "We tidy toys after playing"
+  },
+  {
+   "type": "count",
+   "item": "ball",
+   "n": 6,
+   "done_ar": "رتّبنا ست كرات!",
+   "done_en": "We tidied six balls!"
+  },
+  {
+   "type": "count",
+   "item": "heart",
+   "n": 5,
+   "done_ar": "خمسة قلوب!",
+   "done_en": "Five hearts!"
+  },
+  {
+   "type": "dance",
+   "bars": 6,
+   "caption_ar": "رتّبنا! هيه!",
+   "caption_en": "All tidy! Yay!"
+  },
+  {
+   "type": "colors",
+   "list": [
+    {
+     "ar": "برتقالي",
+     "en": "Orange",
+     "hex": "#FF9A3B"
+    },
+    {
+     "ar": "أخضر",
+     "en": "Green",
+     "hex": "#5CC85C"
+    },
+    {
+     "ar": "أزرق",
+     "en": "Blue",
+     "hex": "#4DA3FF"
+    }
+   ]
+  },
+  {
+   "type": "count",
+   "item": "star",
+   "n": 5,
+   "done_ar": "خمس نجوم!",
+   "done_en": "Five stars!"
+  },
+  {
+   "type": "dance",
+   "bars": 6,
+   "caption_ar": "هيا نرقص!",
+   "caption_en": "Let's dance!"
+  },
+  {
+   "type": "count",
+   "item": "heart",
+   "n": 4,
+   "done_ar": "أربعة قلوب!",
+   "done_en": "Four hearts!"
+  },
+  {
+   "type": "dance",
+   "bars": 5,
+   "caption_ar": "قفزة كبيرة!",
+   "caption_en": "Big jump!"
+  },
+  {
+   "type": "goodbye",
+   "caption_ar": "باي باي!",
+   "caption_en": "Bye bye!"
+  }
+ ],
+ "shorts": [
+  {
+   "beats": [
+    6,
+    6
+   ],
+   "hook_ar": "عدّ مع زقزوق!",
+   "hook_en": "Count with Zaqzouq!"
+  },
+  {
+   "beats": [
+    4,
+    5
+   ],
+   "hook_ar": "زقزوق المضحك!",
+   "hook_en": "Funny Zaqzouq!"
+  }
+ ]
+}

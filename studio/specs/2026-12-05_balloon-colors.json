@@ -1,0 +1,159 @@
+{
+ "slug": "balloon-colors",
+ "title_ar": "بالونات الألوان",
+ "title_en": "Balloon Colors!",
+ "lesson_ar": "نتعلم الألوان بالعربي والإنكليزي",
+ "lesson_en": "Learning colors in Arabic and English",
+ "playlist": "PLfDmjnGiyGu4",
+ "tags": [
+  "تعليم الألوان",
+  "الألوان للأطفال",
+  "colors for kids",
+  "زقزوق",
+  "أغاني أطفال",
+  "تعليم الأطفال",
+  "Arabic for kids",
+  "kids cartoon"
+ ],
+ "beats": [
+  {
+   "type": "intro_pop"
+  },
+  {
+   "type": "enter",
+   "who": "timo",
+   "from": "right",
+   "caption_ar": "تيمو جاء!",
+   "caption_en": "Here comes Timo!"
+  },
+  {
+   "type": "enter",
+   "who": "lulu",
+   "from": "left",
+   "caption_ar": "ولولو أيضاً!",
+   "caption_en": "And Lulu too!"
+  },
+  {
+   "type": "hello",
+   "caption_ar": "هيا نلعب بالبالونات!",
+   "caption_en": "Let's play with balloons!"
+  },
+  {
+   "type": "colors",
+   "list": [
+    {
+     "ar": "أحمر",
+     "en": "Red",
+     "hex": "#FF4D4D"
+    },
+    {
+     "ar": "أزرق",
+     "en": "Blue",
+     "hex": "#4DA3FF"
+    },
+    {
+     "ar": "أصفر",
+     "en": "Yellow",
+     "hex": "#FFD93B"
+    },
+    {
+     "ar": "أخضر",
+     "en": "Green",
+     "hex": "#5CC85C"
+    }
+   ]
+  },
+  {
+   "type": "dance",
+   "bars": 4,
+   "caption_ar": "بالونات طايرة!",
+   "caption_en": "Flying balloons!"
+  },
+  {
+   "type": "colors",
+   "list": [
+    {
+     "ar": "بنفسجي",
+     "en": "Purple",
+     "hex": "#9B6BFF"
+    },
+    {
+     "ar": "برتقالي",
+     "en": "Orange",
+     "hex": "#FF9A3B"
+    },
+    {
+     "ar": "وردي",
+     "en": "Pink",
+     "hex": "#FF7FC8"
+    }
+   ]
+  },
+  {
+   "type": "peekaboo",
+   "caption_ar": "زقزوق يختبئ!",
+   "caption_en": "Zaqzouq is hiding!"
+  },
+  {
+   "type": "count",
+   "item": "balloon",
+   "n": 7,
+   "done_ar": "سبعة بالونات!",
+   "done_en": "Seven balloons!"
+  },
+  {
+   "type": "lesson",
+   "ar": "الألوان حولنا في كل مكان",
+   "en": "Colors are all around us"
+  },
+  {
+   "type": "dance",
+   "bars": 6,
+   "caption_ar": "نرقص بالألوان!",
+   "caption_en": "Color dance!"
+  },
+  {
+   "type": "count",
+   "item": "star",
+   "n": 5,
+   "done_ar": "خمس نجوم!",
+   "done_en": "Five stars!"
+  },
+  {
+   "type": "dance",
+   "bars": 6,
+   "caption_ar": "هيا نرقص!",
+   "caption_en": "Let's dance!"
+  },
+  {
+   "type": "count",
+   "item": "heart",
+   "n": 4,
+   "done_ar": "أربعة قلوب!",
+   "done_en": "Four hearts!"
+  },
+  {
+   "type": "goodbye",
+   "caption_ar": "باي باي!",
+   "caption_en": "Bye bye!"
+  }
+ ],
+ "shorts": [
+  {
+   "beats": [
+    8,
+    8
+   ],
+   "hook_ar": "عدّ مع زقزوق!",
+   "hook_en": "Count with Zaqzouq!"
+  },
+  {
+   "beats": [
+    7,
+    8
+   ],
+   "hook_ar": "زقزوق المضحك!",
+   "hook_en": "Funny Zaqzouq!"
+  }
+ ]
+}

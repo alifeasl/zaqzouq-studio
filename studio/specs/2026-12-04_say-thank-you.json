@@ -1,0 +1,147 @@
+{
+ "slug": "say-thank-you",
+ "title_ar": "زقزوق يقول شكراً!",
+ "title_en": "Zaqzouq Says Thank You!",
+ "lesson_ar": "نقول شكراً عندما يعطينا أحد شيئاً",
+ "lesson_en": "We say thank you when someone gives us something",
+ "playlist": "PLTKVJn6rgZaI",
+ "tags": [
+  "قول شكرا",
+  "آداب للأطفال",
+  "thank you song",
+  "زقزوق",
+  "أغاني أطفال",
+  "تعليم الأطفال",
+  "Arabic for kids",
+  "kids cartoon"
+ ],
+ "beats": [
+  {
+   "type": "peekaboo",
+   "dur": 3.4,
+   "caption_ar": "ووو! وين زقزوق؟",
+   "caption_en": "Peekaboo!"
+  },
+  {
+   "type": "enter",
+   "who": "lulu",
+   "from": "left",
+   "caption_ar": "أهلاً لولو!",
+   "caption_en": "Hi Lulu!"
+  },
+  {
+   "type": "enter",
+   "who": "timo",
+   "from": "right",
+   "caption_ar": "أهلاً تيمو!",
+   "caption_en": "Hi Timo!"
+  },
+  {
+   "type": "hello",
+   "caption_ar": "صباح الخير!",
+   "caption_en": "Good morning!"
+  },
+  {
+   "type": "count",
+   "item": "flower",
+   "n": 5,
+   "done_ar": "خمس وردات!",
+   "done_en": "Five flowers!"
+  },
+  {
+   "type": "lesson",
+   "ar": "لولو أعطتنا وردة: شكراً!",
+   "en": "Lulu gave us a flower: thank you!"
+  },
+  {
+   "type": "dance",
+   "bars": 4,
+   "caption_ar": "شكراً شكراً!",
+   "caption_en": "Thank you, thank you!"
+  },
+  {
+   "type": "ball_bonk"
+  },
+  {
+   "type": "count",
+   "item": "heart",
+   "n": 6,
+   "done_ar": "ستة قلوب!",
+   "done_en": "Six hearts!"
+  },
+  {
+   "type": "colors",
+   "list": [
+    {
+     "ar": "أحمر",
+     "en": "Red",
+     "hex": "#FF4D4D"
+    },
+    {
+     "ar": "وردي",
+     "en": "Pink",
+     "hex": "#FF7FC8"
+    },
+    {
+     "ar": "بنفسجي",
+     "en": "Purple",
+     "hex": "#9B6BFF"
+    }
+   ]
+  },
+  {
+   "type": "lesson",
+   "ar": "نقول شكراً بابتسامة",
+   "en": "We say thank you with a smile"
+  },
+  {
+   "type": "dance",
+   "bars": 6,
+   "caption_ar": "نرقص معاً!",
+   "caption_en": "Dance together!"
+  },
+  {
+   "type": "count",
+   "item": "star",
+   "n": 5,
+   "done_ar": "خمس نجوم!",
+   "done_en": "Five stars!"
+  },
+  {
+   "type": "dance",
+   "bars": 6,
+   "caption_ar": "هيا نرقص!",
+   "caption_en": "Let's dance!"
+  },
+  {
+   "type": "count",
+   "item": "heart",
+   "n": 4,
+   "done_ar": "أربعة قلوب!",
+   "done_en": "Four hearts!"
+  },
+  {
+   "type": "goodbye",
+   "caption_ar": "باي باي!",
+   "caption_en": "Bye bye!"
+  }
+ ],
+ "shorts": [
+  {
+   "beats": [
+    4,
+    5
+   ],
+   "hook_ar": "عدّ مع زقزوق!",
+   "hook_en": "Count with Zaqzouq!"
+  },
+  {
+   "beats": [
+    7,
+    8
+   ],
+   "hook_ar": "زقزوق المضحك!",
+   "hook_en": "Funny Zaqzouq!"
+  }
+ ]
+}

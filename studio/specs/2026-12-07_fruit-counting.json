@@ -1,0 +1,132 @@
+{
+ "slug": "fruit-counting",
+ "title_ar": "نعدّ الفواكه",
+ "title_en": "Counting Fruit!",
+ "lesson_ar": "نأكل الفواكه لنكبر أقوياء",
+ "lesson_en": "We eat fruit to grow strong",
+ "playlist": "PLfDmjnGiyGu4",
+ "tags": [
+  "أكل صحي",
+  "الفواكه للأطفال",
+  "healthy food kids",
+  "زقزوق",
+  "أغاني أطفال",
+  "تعليم الأطفال",
+  "Arabic for kids",
+  "kids cartoon"
+ ],
+ "beats": [
+  {
+   "type": "intro_pop"
+  },
+  {
+   "type": "enter",
+   "who": "lulu",
+   "from": "left",
+   "caption_ar": "لولو جابت تفاح!",
+   "caption_en": "Lulu brought apples!"
+  },
+  {
+   "type": "enter",
+   "who": "timo",
+   "from": "right",
+   "caption_ar": "تيمو جائع!",
+   "caption_en": "Timo is hungry!"
+  },
+  {
+   "type": "count",
+   "item": "apple",
+   "n": 10,
+   "done_ar": "عشر تفاحات!",
+   "done_en": "Ten apples!"
+  },
+  {
+   "type": "lesson",
+   "ar": "الفواكه تجعلنا أقوياء",
+   "en": "Fruit makes us strong"
+  },
+  {
+   "type": "dance",
+   "bars": 4,
+   "caption_ar": "رقصة التفاح!",
+   "caption_en": "Apple dance!"
+  },
+  {
+   "type": "ball_bonk"
+  },
+  {
+   "type": "colors",
+   "list": [
+    {
+     "ar": "أحمر",
+     "en": "Red",
+     "hex": "#FF4D4D"
+    },
+    {
+     "ar": "أخضر",
+     "en": "Green",
+     "hex": "#5CC85C"
+    },
+    {
+     "ar": "أصفر",
+     "en": "Yellow",
+     "hex": "#FFD93B"
+    }
+   ]
+  },
+  {
+   "type": "peekaboo",
+   "caption_ar": "وين التفاحة؟",
+   "caption_en": "Where's the apple?"
+  },
+  {
+   "type": "dance",
+   "bars": 6,
+   "caption_ar": "نرقص ونأكل فواكه!",
+   "caption_en": "Dance and eat fruit!"
+  },
+  {
+   "type": "count",
+   "item": "star",
+   "n": 5,
+   "done_ar": "خمس نجوم!",
+   "done_en": "Five stars!"
+  },
+  {
+   "type": "dance",
+   "bars": 6,
+   "caption_ar": "هيا نرقص!",
+   "caption_en": "Let's dance!"
+  },
+  {
+   "type": "count",
+   "item": "heart",
+   "n": 4,
+   "done_ar": "أربعة قلوب!",
+   "done_en": "Four hearts!"
+  },
+  {
+   "type": "goodbye",
+   "caption_ar": "باي باي!",
+   "caption_en": "Bye bye!"
+  }
+ ],
+ "shorts": [
+  {
+   "beats": [
+    3,
+    3
+   ],
+   "hook_ar": "عدّ مع زقزوق!",
+   "hook_en": "Count with Zaqzouq!"
+  },
+  {
+   "beats": [
+    6,
+    7
+   ],
+   "hook_ar": "زقزوق المضحك!",
+   "hook_en": "Funny Zaqzouq!"
+  }
+ ]
+}

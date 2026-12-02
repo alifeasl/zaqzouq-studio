@@ -108,6 +108,7 @@ td{padding:6px;border-bottom:1px solid var(--line);vertical-align:middle}
     <button role="tab" data-tab="sfx">المؤثرات الصوتية</button>
     <button role="tab" data-tab="videos">الجاهز والمنشور</button>
     <button role="tab" data-tab="yt">إحصائيات يوتيوب</button>
+    <button role="tab" data-tab="engine">المحرك والاستهلاك</button>
     <button role="tab" data-tab="files">الملفات والأدوات</button>
   </nav>
 </div>
@@ -121,6 +122,8 @@ td{padding:6px;border-bottom:1px solid var(--line);vertical-align:middle}
       <div><span class="sm mut">الوكيل</span><b id="nAgent">—</b></div>
       <div><span class="sm mut">المرحلة</span><b id="nStage">—</b></div>
       <div><span class="sm mut">الأداة / البرنامج</span><b id="nTool">—</b></div>
+      <div><span class="sm mut">زمن التشغيل</span><b id="nElapsed">—</b></div>
+      <div><span class="sm mut">آخر اتصال للمحرك</span><b id="nBeat">—</b></div>
     </div>
     <p class="sm" id="nTask"></p>
     <div id="progBox" hidden>
@@ -156,6 +159,11 @@ td{padding:6px;border-bottom:1px solid var(--line);vertical-align:middle}
     </div>
     <p class="note" id="ctrlNote"></p>
     <div class="wrap" style="margin-top:8px"><table><thead><tr><th>الوقت</th><th>الطلب</th><th>الهدف</th><th>الحالة</th><th>النتيجة</th></tr></thead><tbody id="reqBody"></tbody></table></div>
+  </div>
+
+  <div class="card c12">
+    <h2>مراحل الإنتاج <small>تُحفظ كل مرحلة فور اكتمالها، والاستئناف يبدأ من أول مرحلة غير مكتملة</small></h2>
+    <div class="wrap"><table><thead><tr><th>الحلقة</th><th>المراحل</th><th>الفحص الإبداعي</th><th>يوتيوب</th><th>آخر تحديث</th></tr></thead><tbody id="projBody"></tbody></table></div>
   </div>
 
   <div class="card c12">
@@ -218,6 +226,17 @@ td{padding:6px;border-bottom:1px solid var(--line);vertical-align:middle}
   <div class="card c4"><h2>المشتركون</h2><div class="big" id="ySubs">—</div></div>
   <div class="card c4"><h2>فيديوهات عامة</h2><div class="big" id="yPub">—</div></div>
   <div class="card c12"><h2>مصادر المشاهدات <small id="tPeriod"></small></h2><div class="bars" id="tBars"><div class="empty">—</div></div></div>
+</section>
+
+<!-- ENGINE -->
+<section id="engine" class="grid" hidden>
+  <div class="card c4"><h2>تشغيلات GitHub Actions هذا الشهر</h2><div class="big" id="ghRuns">—</div><p class="note" id="ghMin"></p></div>
+  <div class="card c4"><h2>المخزن الخاص (Vercel Blob)</h2><div class="big" id="stSize">—</div><p class="note" id="stFiles"></p></div>
+  <div class="card c4"><h2>ذاكرة GitHub المؤقتة</h2><div class="big" id="ghCache">—</div><p class="note" id="ghVis"></p></div>
+  <div class="card c12"><h2>آخر التشغيلات <small id="ghAt"></small></h2>
+    <div class="wrap"><table><thead><tr><th>البدء</th><th>السبب</th><th>الحالة</th><th>المدة</th><th>السجل</th></tr></thead><tbody id="ghBody"></tbody></table></div>
+    <p class="note">المستودع عام، ودقائق GitHub Actions على الخوادم القياسية مجانية للمستودعات العامة. الأرقام هنا مقروءة مباشرة من واجهة GitHub ومن المخزن، لا تقديرات.</p>
+  </div>
 </section>
 
 <!-- FILES -->
@@ -292,6 +311,50 @@ td{padding:6px;border-bottom:1px solid var(--line);vertical-align:middle}
     if (s && $('snapImg').getAttribute('src') !== s) $('snapImg').src = s;
     $('snapTime').textContent = s && r.snapshot_at ? `التُقطت ${ago(r.snapshot_at)}${r.snapshot_label ? ' — ' + r.snapshot_label : ''}` : '';
   }
+  const dur = (sec) => { if (sec == null || isNaN(sec)) return '—'; sec = Math.round(sec); const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), x = sec % 60; return (h ? h + ' س ' : '') + (m ? m + ' د ' : '') + x + ' ث'; };
+  const STAGES = [['script','سيناريو'],['design','تصميم'],['animate','رندر'],['sound','صوت'],['package','حزمة'],['short1','شورت1'],['short2','شورت2'],['qc','فحص'],['store','حفظ'],['publish','نشر']];
+  function renderProjects(projects) {
+    const b = $('projBody'); b.replaceChildren();
+    const list = Object.values(projects || {}).sort((x, y) => String(y.updated_at).localeCompare(String(x.updated_at)));
+    if (!list.length) { const tr = b.insertRow(); const td = tr.insertCell(); td.colSpan = 5; td.className = 'empty'; td.textContent = 'لا توجد حلقات بعد.'; return; }
+    list.forEach((p) => {
+      const tr = b.insertRow(); tr.insertCell().textContent = p.title_ar || p.id;
+      const c = tr.insertCell();
+      STAGES.forEach(([k, n]) => { const st = (p.stages || {})[k]; const sp = el('span', 'k ' + (st === 'done' ? 'fix' : st === 'failed' ? 'error' : ''), n); if (!st) sp.style.opacity = .45; c.appendChild(sp); });
+      const cr = p.creative; tr.insertCell().textContent = cr ? `${cr.ok ? 'ناجح' : 'يحتاج تحسين'} (${cr.score})` : '—';
+      tr.insertCell().textContent = p.youtube_id ? 'youtu.be/' + p.youtube_id : '—';
+      tr.insertCell().textContent = tfmt(p.updated_at);
+    });
+  }
+  function renderClock() {
+    const r = state.run; if (!r) return;
+    const running = r.status === 'running';
+    $('nElapsed').textContent = running && r.started_at ? dur((Date.now() - new Date(r.started_at)) / 1000) + (r.stage_started_at ? ` · المرحلة ${dur((Date.now() - new Date(r.stage_started_at)) / 1000)}` : '') : (r.finished_at && r.started_at ? 'آخر تشغيل ' + dur((new Date(r.finished_at) - new Date(r.started_at)) / 1000) : '—');
+    if (r.heartbeat_at) { const age = (Date.now() - new Date(r.heartbeat_at)) / 1000; $('nBeat').textContent = ago(r.heartbeat_at) + (running && age > 600 ? ' ⚠ لا يستجيب' : ''); $('nBeat').style.color = running && age > 600 ? 'var(--bad)' : ''; }
+    const p = r.progress;
+    if (p && p.fps) $('progLbl').textContent = `${p.label || ''} — ${p.fps} إطار/ث` + (p.eta_s != null ? ` — المتبقي ~${dur(p.eta_s)}` : '') + (p.at ? ` — تحديث ${ago(p.at)}` : '');
+  }
+  setInterval(renderClock, 1000);
+  async function loadActions() {
+    try {
+      const a = await api('/api/actions');
+      $('ghAt').textContent = a.fetched_at ? 'قُرئت ' + ago(a.fetched_at) : '';
+      if (a.error) { $('ghRuns').textContent = '—'; $('ghMin').textContent = 'تعذّرت قراءة GitHub: ' + a.error; }
+      else { $('ghRuns').textContent = fmt(a.month.runs); $('ghMin').textContent = `${fmt(a.month.minutes_listed)} دقيقة تشغيل في آخر ${fmt(a.month.listed)} تشغيلاً`; }
+      $('stSize').textContent = a.store ? (a.store.bytes / 1e6).toFixed(1) + ' MB' : '—'; $('stFiles').textContent = a.store ? `${fmt(a.store.files)} ملفاً` : '';
+      $('ghCache').textContent = a.cache ? (a.cache.bytes / 1e6).toFixed(0) + ' MB' : '—'; $('ghVis').textContent = (a.cache ? `${fmt(a.cache.count)} عنصراً محفوظاً · ` : '') + (a.visibility === 'public' ? 'مستودع عام' : (a.visibility || ''));
+      const b = $('ghBody'); b.replaceChildren();
+      (a.runs || []).slice(0, 15).forEach((r) => {
+        const tr = b.insertRow(); tr.insertCell().textContent = tfmt(r.run_started_at || r.created_at);
+        tr.insertCell().textContent = { schedule: 'مجدول', push: 'تحديث كود', workflow_dispatch: 'طلب فوري' }[r.event] || r.event;
+        const s = tr.insertCell(); s.appendChild(el('span', 'k ' + (r.conclusion === 'success' ? 'fix' : r.conclusion === 'failure' ? 'error' : 'cmd'), r.status === 'completed' ? ({ success: 'نجح', failure: 'فشل', cancelled: 'أُلغي', skipped: 'تُخطّي' }[r.conclusion] || r.conclusion) : (r.status === 'in_progress' ? 'يعمل' : 'بالانتظار')));
+        tr.insertCell().textContent = dur(r.seconds);
+        const l = tr.insertCell(); if (r.url && r.url.startsWith('https://github.com/')) { const a2 = el('a', null, 'فتح'); a2.href = r.url; a2.target = '_blank'; a2.rel = 'noopener'; a2.style.color = 'var(--blue)'; l.appendChild(a2); }
+      });
+    } catch (e) { if (String(e.message) !== 'login') $('ghMin').textContent = 'تعذّر التحميل: ' + e.message; }
+  }
+  document.querySelector('.tabs button[data-tab="engine"]').addEventListener('click', loadActions);
+  setInterval(() => { if (!$('engine').hidden) loadActions(); }, 60000);
   function renderControl() {
     const c = state.control || {};
     const hold = !!c.publish_hold;
@@ -472,10 +535,12 @@ td{padding:6px;border-bottom:1px solid var(--line);vertical-align:middle}
   async function loadAll() {
     const s = await api('/api/state');
     applyLive(s);
-    state.media = (s.media || []).slice().sort((a, b) => (a.order || 0) - (b.order || 0));
+    state.media = (s.media || []).slice().sort((a, b) => (b.order || 0) - (a.order || 0));
     renderMedia();
     Object.entries(s.catalog || {}).forEach(([k, v]) => renderCatalog(k, v));
+    renderProjects(s.projects);
     setConn('live', 'متصل بالخادم');
+    if (!$('engine').hidden) loadActions();
   }
   let es = null, lastFull = 0;
   function openStream() {
