@@ -1,0 +1,30 @@
+{
+ "slug": "count-with-zaqzouq",
+ "title_ar": "نعدّ مع زقزوق!",
+ "title_en": "Let's Count with Zaqzouq!",
+ "lesson_ar": "نعدّ من واحد إلى عشرة، ونتشارك ونلعب بلطف",
+ "lesson_en": "Counting 1 to 10, sharing and playing kindly",
+ "playlist": "PLfDmjnGiyGu4",
+ "tags": ["أرقام للأطفال", "تعلم العد", "زقزوق", "أغاني أطفال", "counting for kids", "numbers 1 to 10", "Arabic for kids"],
+ "beats": [
+  {"type": "intro_pop"},
+  {"type": "enter", "who": "lulu", "from": "left", "caption_ar": "مرحباً لولو!", "caption_en": "Hi Lulu!"},
+  {"type": "enter", "who": "timo", "from": "right", "caption_ar": "مرحباً تيمو!", "caption_en": "Hi Timo!"},
+  {"type": "hello", "caption_ar": "أهلاً يا أصدقاء!", "caption_en": "Hello, friends!"},
+  {"type": "count", "item": "apple", "n": 5, "done_ar": "خمس تفاحات!", "done_en": "Five apples!"},
+  {"type": "dance", "bars": 4, "caption_ar": "هيا نرقص!", "caption_en": "Let's dance!"},
+  {"type": "colors", "list": [
+     {"ar": "أحمر", "en": "Red", "hex": "#FF4D4D"}, {"ar": "أزرق", "en": "Blue", "hex": "#4DA3FF"},
+     {"ar": "أصفر", "en": "Yellow", "hex": "#FFD93B"}, {"ar": "أخضر", "en": "Green", "hex": "#5CC85C"}]},
+  {"type": "ball_bonk"},
+  {"type": "count", "item": "star", "n": 10, "done_ar": "عشر نجوم!", "done_en": "Ten stars!"},
+  {"type": "peekaboo", "caption_ar": "وين زقزوق؟", "caption_en": "Where is Zaqzouq?"},
+  {"type": "lesson", "ar": "نتشارك ونلعب بلطف", "en": "We share and play kindly"},
+  {"type": "dance", "bars": 8, "caption_ar": "نرقص مرة ثانية!", "caption_en": "Dance again!"},
+  {"type": "goodbye", "caption_ar": "باي باي!", "caption_en": "Bye bye!"}
+ ],
+ "shorts": [
+  {"beats": [8, 8], "hook_ar": "عدّ النجوم مع زقزوق!", "hook_en": "Count the stars!"},
+  {"beats": [7, 7], "hook_ar": "بونك! الكورة على راس زقزوق", "hook_en": "BONK! Poor Zaqzouq"}
+ ]
+}

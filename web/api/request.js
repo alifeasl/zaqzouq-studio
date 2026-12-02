@@ -1,0 +1,29 @@
+// The page's buttons: every press is stored, and start/rerun actions also wake the worker on GitHub Actions right away.
+import { isOwner, body, readJSON, writeJSON, P, nowIso } from '../lib/store.js';
+import crypto from 'node:crypto';
+const ACTIONS = ['start', 'pause', 'resume', 'rerender_scene', 'recut', 'remix', 'retry_errors', 'publish_hold', 'publish_release'];
+export default async function handler(req, res) {
+  if (!isOwner(req)) return res.status(401).json({ error: 'login required' });
+  if (req.method !== 'POST') return res.status(405).end();
+  const b = await body(req);
+  if (!ACTIONS.includes(b.action)) return res.status(400).json({ error: 'unknown action' });
+  const control = await readJSON(P.control, {});
+  if (b.action === 'pause' || b.action === 'resume') control.paused = b.action === 'pause';
+  if (b.action === 'publish_hold' || b.action === 'publish_release') control.publish_hold = b.action === 'publish_hold';
+  control.updated_at = nowIso(); control.updated_by = 'owner';
+  await writeJSON(P.control, control);
+  const r = await readJSON(P.requests, { items: [] });
+  const item = { id: crypto.randomUUID(), action: b.action, project: b.project || null, scene: b.scene || null,
+    note: (b.note || '').slice(0, 300) || null, at: nowIso(), status: 'pending', result: null };
+  r.items.push(item); r.items = r.items.slice(-200);
+  await writeJSON(P.requests, r);
+  let dispatched = null;
+  const needsWorker = ['start', 'resume', 'rerender_scene', 'recut', 'remix', 'retry_errors'].includes(b.action);
+  if (needsWorker && process.env.GH_DISPATCH_TOKEN && process.env.GH_REPO) {
+    const g = await fetch(`https://api.github.com/repos/${process.env.GH_REPO}/actions/workflows/produce.yml/dispatches`, {
+      method: 'POST', headers: { Authorization: `Bearer ${process.env.GH_DISPATCH_TOKEN}`, Accept: 'application/vnd.github+json',
+        'User-Agent': 'zaqzouq-control' }, body: JSON.stringify({ ref: 'main', inputs: { reason: b.action } }) });
+    dispatched = g.status === 204;
+  }
+  res.json({ ok: true, item, dispatched });
+}

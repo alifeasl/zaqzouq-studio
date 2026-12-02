@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>غرفة تحكم زقزوق</title>
+<meta name="robots" content="noindex,nofollow">
+<style>
+:root{--bg:#0f1420;--panel:#171e2e;--panel2:#1e2740;--line:#2a3550;--fg:#e9eef8;--mut:#93a0bb;--acc:#ffc93c;--mint:#5fd3b5;--bad:#ff6b6b;--warn:#ffb648;--ok:#5fd38a;--blue:#6aa8ff;--r:12px}
+@media (prefers-color-scheme:light){:root:not([data-theme=dark]){--bg:#f4f6fb;--panel:#fff;--panel2:#f0f3fa;--line:#dde3ef;--fg:#18203a;--mut:#5d6a85;--acc:#e0a400;--mint:#1f9d80}}
+:root[data-theme=light]{--bg:#f4f6fb;--panel:#fff;--panel2:#f0f3fa;--line:#dde3ef;--fg:#18203a;--mut:#5d6a85;--acc:#e0a400;--mint:#1f9d80}
+.btn,.tabs button,select,input[type=text]{min-height:40px}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.6 system-ui,"Segoe UI",Tahoma,"Noto Sans Arabic",sans-serif}
+button,select,input{font:inherit;color:inherit}
+.top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:12px 16px;max-width:1400px;margin:auto}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px}
+.chick{width:30px;height:30px;border-radius:50%;background:var(--acc);position:relative;flex:none}
+.chick:after{content:"";position:absolute;width:10px;height:6px;background:var(--mint);bottom:2px;left:9px;border-radius:3px}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:2px 10px;border-radius:999px;border:1px solid var(--line);font-size:13px;white-space:nowrap}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--mut)}
+.dot.live{background:var(--ok);box-shadow:0 0 0 0 var(--ok);animation:pulse 2s infinite}
+.dot.bad{background:var(--bad)}.dot.warn{background:var(--warn)}
+@keyframes pulse{70%{box-shadow:0 0 0 7px transparent}}
+@media (prefers-reduced-motion:reduce){.dot.live{animation:none}}
+.spacer{flex:1}
+.tabs{display:flex;gap:4px;overflow-x:auto;padding:0 12px 8px;max-width:1400px;margin:auto;scrollbar-width:none}
+.tabs button{background:none;border:1px solid transparent;border-radius:999px;padding:6px 14px;cursor:pointer;color:var(--mut);white-space:nowrap}
+.tabs button[aria-selected=true]{background:var(--panel2);border-color:var(--line);color:var(--fg)}
+main{max-width:1400px;margin:auto;padding:16px;display:block}
+section[hidden]{display:none}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(12,1fr)}
+.c12{grid-column:span 12}.c8{grid-column:span 8}.c6{grid-column:span 6}.c4{grid-column:span 4}
+@media (max-width:980px){.c8,.c6,.c4{grid-column:span 12}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px;min-width:0}
+.card h2{font-size:15px;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+.card h2 small{color:var(--mut);font-weight:400;font-size:12px}
+.mut{color:var(--mut)}.sm{font-size:12.5px}
+.now{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.now div{background:var(--panel2);border-radius:10px;padding:8px 10px;min-width:0}
+.now b{display:block;font-size:15px;overflow-wrap:anywhere}
+.prog{height:12px;background:var(--panel2);border-radius:999px;overflow:hidden;margin-top:8px}
+.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--mint),var(--acc));width:0;transition:width .4s}
+.ctrls{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+.btn{border:1px solid var(--line);background:var(--panel2);border-radius:10px;padding:9px 10px;cursor:pointer;text-align:center}
+.btn:hover{border-color:var(--acc)}.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.pri{background:var(--acc);color:#1b1400;border-color:var(--acc);font-weight:600}
+.btn.danger{border-color:color-mix(in srgb,var(--bad) 60%,var(--line))}
+.btn.on{outline:2px solid var(--bad)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+select,input[type=text]{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:6px 8px;max-width:100%}
+.log{max-height:520px;overflow:auto;border-radius:8px;background:var(--panel2);font-size:13px}
+.log .e{display:grid;grid-template-columns:72px 120px 1fr;gap:8px;padding:6px 10px;border-bottom:1px solid var(--line)}
+@media (max-width:640px){.log .e{grid-template-columns:1fr}}
+.log .t{color:var(--mut);font-variant-numeric:tabular-nums}
+.k{font-size:11px;padding:0 6px;border-radius:6px;border:1px solid var(--line);margin-inline-end:6px}
+.k.error{color:var(--bad);border-color:var(--bad)}.k.fix{color:var(--ok);border-color:var(--ok)}.k.cmd{color:var(--blue)}.k.file{color:var(--acc)}.k.download,.k.install,.k.search{color:var(--mint)}
+.agents{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px}
+.agent{background:var(--panel2);border-radius:10px;padding:8px 10px;border:1px solid transparent}
+.agent.active{border-color:var(--ok)}
+.agent b{display:block}.agent span{font-size:12px;color:var(--mut);display:block;overflow-wrap:anywhere}
+video{width:100%;max-height:70vh;background:#000;border-radius:10px}
+.list{display:flex;flex-direction:column;gap:6px}
+.item{display:flex;gap:10px;align-items:center;padding:8px;border-radius:10px;background:var(--panel2);cursor:pointer;border:1px solid transparent;text-align:start;width:100%}
+.item[aria-current=true]{border-color:var(--acc)}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.gal figure{margin:0;background:var(--panel2);border-radius:10px;overflow:hidden;cursor:zoom-in}
+.gal img{width:100%;height:120px;object-fit:cover;display:block}
+.gal figcaption{font-size:12px;padding:6px 8px;color:var(--mut)}
+dialog{border:none;border-radius:14px;padding:0;background:var(--panel);color:var(--fg);max-width:96vw;max-height:94vh}
+dialog img{display:block;max-width:96vw;max-height:84vh}
+dialog p{margin:8px 12px}
+dialog::backdrop{background:rgba(0,0,0,.7)}
+.ab{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+audio{width:100%;height:36px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{text-align:start;color:var(--mut);font-weight:500;font-size:12px;border-bottom:1px solid var(--line);padding:6px}
+td{padding:6px;border-bottom:1px solid var(--line);vertical-align:middle}
+.wrap{overflow-x:auto}
+.num{font-variant-numeric:tabular-nums}
+.big{font-size:30px;font-weight:700;font-variant-numeric:tabular-nums}
+.bars .b{display:grid;grid-template-columns:130px 1fr 42px;gap:8px;align-items:center;margin:6px 0;font-size:13px}
+.bars .b i{display:block;height:14px;border-radius:4px;background:var(--mint)}
+.empty{color:var(--mut);padding:14px;text-align:center;font-size:13px}
+.state-published{color:var(--ok)}.state-blocked{color:var(--bad)}.state-ready,.state-scheduled{color:var(--warn)}
+.note{font-size:12px;color:var(--mut);margin:8px 0 0}
+.toast{position:fixed;bottom:16px;inset-inline-start:16px;background:var(--panel2);border:1px solid var(--line);padding:10px 14px;border-radius:10px;z-index:9}
+.snap{width:100%;border-radius:10px;background:var(--panel2);min-height:120px;object-fit:contain;max-height:360px}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="bar">
+    <div class="brand"><span class="chick"></span>غرفة تحكم زقزوق</div>
+    <span class="pill" id="conn"><span class="dot" id="connDot"></span><span id="connTxt">جارٍ الاتصال…</span></span>
+    <span class="pill" id="sys"><span class="dot" id="sysDot"></span><span id="sysTxt">—</span></span>
+    <span class="pill" id="pubPill"><span class="dot" id="pubDot"></span><span id="pubTxt">—</span></span>
+    <span class="spacer"></span>
+    <span class="sm mut" id="hb"></span>
+  </div>
+  <nav class="tabs" role="tablist">
+    <button role="tab" data-tab="live" aria-selected="true">المباشر والتحكم</button>
+    <button role="tab" data-tab="media">الفيديو والمعرض</button>
+    <button role="tab" data-tab="audio">الصوت والمكساج</button>
+    <button role="tab" data-tab="sfx">المؤثرات الصوتية</button>
+    <button role="tab" data-tab="videos">الجاهز والمنشور</button>
+    <button role="tab" data-tab="yt">إحصائيات يوتيوب</button>
+    <button role="tab" data-tab="files">الملفات والأدوات</button>
+  </nav>
+</div>
+<main>
+<!-- LIVE -->
+<section id="live" class="grid">
+  <div class="card c8">
+    <h2>العملية الجارية الآن <small id="runId"></small></h2>
+    <div class="now">
+      <div><span class="sm mut">الحالة</span><b id="nStatus">—</b></div>
+      <div><span class="sm mut">الوكيل</span><b id="nAgent">—</b></div>
+      <div><span class="sm mut">المرحلة</span><b id="nStage">—</b></div>
+      <div><span class="sm mut">الأداة / البرنامج</span><b id="nTool">—</b></div>
+    </div>
+    <p class="sm" id="nTask"></p>
+    <div id="progBox" hidden>
+      <div class="row sm"><span id="progLbl"></span><span class="spacer"></span><span class="num" id="progNum"></span></div>
+      <div class="prog"><i id="progBar"></i></div>
+    </div>
+    <p class="note" id="progNone">لا يوجد رندر أو مونتاج جارٍ الآن. شريط التقدم يظهر فقط عندما يكتب خط الإنتاج عدد الإطارات المنجزة فعلاً.</p>
+    <p class="note" id="nextRun"></p>
+  </div>
+  <div class="card c4">
+    <h2>لقطة العمل الحالية</h2>
+    <img class="snap" id="snapImg" alt="آخر إطار صيّره خط الإنتاج" hidden>
+    <p class="empty" id="snapNone">لا توجد لقطة حيّة الآن. أثناء الرندر يرفع المحرك آخر إطار صيّره فعلاً. (المحرك يعمل على خادم بلا سطح مكتب، فلا يوجد بث لشاشة برامج.)</p>
+    <p class="note" id="snapTime"></p>
+  </div>
+
+  <div class="card c12">
+    <h2>التحكم <small>كل ضغطة تُسجَّل طلباً ينفذه خط الإنتاج عند بدء التشغيل التالي أو بين مراحله</small></h2>
+    <div class="ctrls">
+      <button class="btn pri" data-act="start">تشغيل النظام</button>
+      <button class="btn" data-act="pause">إيقاف مؤقت</button>
+      <button class="btn" data-act="resume">استئناف العمل</button>
+      <button class="btn" data-act="rerender_scene">إعادة إنتاج مشهد</button>
+      <button class="btn" data-act="recut">إعادة المونتاج</button>
+      <button class="btn" data-act="remix">إعادة المكساج</button>
+      <button class="btn" data-act="retry_errors">إعادة معالجة الأخطاء</button>
+      <button class="btn danger" data-act="publish_hold" id="holdBtn">إيقاف النشر التلقائي</button>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <label class="sm mut" for="tgtScene">المشهد:</label><select id="tgtScene"></select>
+      <label class="sm mut" for="tgtProj">المشروع:</label><select id="tgtProj"></select>
+      <input type="text" id="reqNote" placeholder="ملاحظة للنظام (اختياري)" style="flex:1;min-width:160px">
+    </div>
+    <p class="note" id="ctrlNote"></p>
+    <div class="wrap" style="margin-top:8px"><table><thead><tr><th>الوقت</th><th>الطلب</th><th>الهدف</th><th>الحالة</th><th>النتيجة</th></tr></thead><tbody id="reqBody"></tbody></table></div>
+  </div>
+
+  <div class="card c12">
+    <h2>الوكلاء <small>آخر عملية مسجلة لكل وكيل</small></h2>
+    <div class="agents" id="agents"><div class="empty">—</div></div>
+  </div>
+
+  <div class="card c12">
+    <h2>سجل العمليات المباشر <small id="logCount"></small></h2>
+    <div class="row" style="margin-bottom:8px">
+      <select id="fAgent" aria-label="الوكيل"><option value="">كل الوكلاء</option></select>
+      <select id="fKind" aria-label="النوع">
+        <option value="">كل الأنواع</option><option value="cmd">أوامر</option><option value="stage">مراحل</option><option value="search">بحث</option>
+        <option value="download">تنزيل</option><option value="install">تنصيب</option><option value="file">ملفات</option><option value="error">أخطاء</option><option value="fix">حلول</option><option value="qc">فحص جودة</option>
+      </select>
+    </div>
+    <div class="log" id="log"><div class="empty">—</div></div>
+  </div>
+</section>
+
+<!-- MEDIA -->
+<section id="media" class="grid" hidden>
+  <div class="card c8"><h2 id="vTitle">مشغل الفيديو</h2><video id="vPlayer" controls playsinline preload="metadata"></video><p class="note" id="vMeta"></p></div>
+  <div class="card c4"><h2>الفيديوهات الأولية والنهائية</h2><div class="list" id="vList"><div class="empty">—</div></div></div>
+  <div class="card c12"><h2>معرض المشاهد والشخصيات والصور</h2><div class="gal" id="gal"><div class="empty">—</div></div></div>
+</section>
+
+<!-- AUDIO -->
+<section id="audio" class="grid" hidden>
+  <div class="card c6">
+    <h2>قبل وبعد المكساج <small>التبديل يحافظ على نفس اللحظة</small></h2>
+    <div class="ab"><button class="btn" id="abBefore">قبل المكساج</button><button class="btn" id="abAfter">بعد المكساج والماستر</button></div>
+    <audio id="abPlayer" controls preload="metadata"></audio>
+    <p class="note" id="abLbl"></p>
+  </div>
+  <div class="card c6"><h2>المسارات المنفصلة (Stems)</h2><div class="list" id="stems"><div class="empty">—</div></div></div>
+  <div class="card c12"><h2>خريطة الصوت</h2><div id="smap"><div class="empty">—</div></div></div>
+</section>
+
+<!-- SFX -->
+<section id="sfx" class="grid" hidden>
+  <div class="card c12">
+    <h2>المؤثرات الصوتية <small id="sfxProj"></small></h2>
+    <div class="wrap"><table><thead><tr><th>المؤثر</th><th>التصنيف</th><th>مواضعه في الفيديو (ث)</th><th>الترخيص</th><th>المصدر</th><th>استماع</th></tr></thead><tbody id="sfxBody"></tbody></table></div>
+    <p class="note">البحث والتنزيل والتركيب الجديدة تظهر لحظة حدوثها في «سجل العمليات المباشر» بنوع «بحث» و«تنزيل».</p>
+  </div>
+</section>
+
+<!-- VIDEOS -->
+<section id="videos" class="grid" hidden>
+  <div class="card c12">
+    <h2>الفيديوهات الجاهزة والمجدولة والمنشورة</h2>
+    <div class="wrap"><table><thead><tr><th>العنوان</th><th>النوع</th><th>الحالة</th><th>التاريخ</th><th>المشاهدات</th><th>ملاحظة</th></tr></thead><tbody id="vidBody"></tbody></table></div>
+  </div>
+</section>
+
+<!-- YOUTUBE -->
+<section id="yt" class="grid" hidden>
+  <div class="card c4"><h2>المشاهدات</h2><div class="big" id="yViews">—</div><p class="note" id="yAsOf"></p></div>
+  <div class="card c4"><h2>المشتركون</h2><div class="big" id="ySubs">—</div></div>
+  <div class="card c4"><h2>فيديوهات عامة</h2><div class="big" id="yPub">—</div></div>
+  <div class="card c12"><h2>مصادر المشاهدات <small id="tPeriod"></small></h2><div class="bars" id="tBars"><div class="empty">—</div></div></div>
+</section>
+
+<!-- FILES -->
+<section id="files" class="grid" hidden>
+  <div class="card c12"><h2>الملفات التي أنشأها النظام وحفظها</h2><div class="wrap"><table><thead><tr><th>الملف</th><th>الدور</th><th>حُفظ في</th><th>الحجم</th><th>التاريخ</th></tr></thead><tbody id="fileBody"></tbody></table></div></div>
+  <div class="card c12"><h2>الأدوات والبرامج</h2><div class="wrap"><table><thead><tr><th>الأداة</th><th>المجال</th><th>الحالة</th><th>نتيجة الاختبار</th><th>الترخيص</th></tr></thead><tbody id="toolBody"></tbody></table></div></div>
+</section>
+</main>
+<div id="login" hidden style="position:fixed;inset:0;z-index:20;background:var(--bg);display:grid;place-items:center;padding:16px">
+  <form id="loginForm" class="card" style="width:min(380px,100%)">
+    <h2><span class="chick"></span> غرفة تحكم زقزوق</h2>
+    <label class="sm mut" for="pw">كلمة المرور</label>
+    <input id="pw" type="password" autocomplete="current-password" required style="width:100%;margin:6px 0 10px;font-size:16px;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:10px">
+    <button class="btn pri" style="width:100%">دخول</button>
+    <p class="sm" id="loginErr" style="color:var(--bad)"></p>
+  </form>
+</div>
+<dialog id="lb"><img id="lbImg" alt=""><p id="lbCap"></p></dialog>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = String(text); return e; };
+  const safeUrl = (u) => (typeof u === 'string' && (u.startsWith('/_blob/') || u.startsWith('https://'))) ? u : null;
+  const fmt = (n) => (typeof n === 'number' ? n.toLocaleString('ar-IQ') : '—');
+  const tfmt = (iso) => { if (!iso) return '—'; if (/^\d{4}-\d{2}-\d{2}$/.test(iso)) return iso; const d = new Date(iso); if (isNaN(d)) return String(iso); return d.toLocaleString('ar-IQ', {hour:'2-digit', minute:'2-digit', second: '2-digit', day:'numeric', month:'short'}); };
+  const ago = (iso) => { const d = new Date(iso); if (isNaN(d)) return ''; const s = Math.round((Date.now() - d) / 1000); if (s < 60) return `منذ ${s} ث`; if (s < 3600) return `منذ ${Math.round(s/60)} د`; if (s < 86400) return `منذ ${Math.round(s/3600)} س`; return `منذ ${Math.round(s/86400)} يوم`; };
+  const STATUS = {running:'يعمل', paused:'متوقف مؤقتاً', idle:'خامل — بانتظار التشغيل المجدول', done:'اكتمل', failed:'فشل'};
+  const ACT = {start:'تشغيل النظام', pause:'إيقاف مؤقت', resume:'استئناف', rerender_scene:'إعادة إنتاج مشهد', recut:'إعادة المونتاج', remix:'إعادة المكساج', retry_errors:'إعادة معالجة الأخطاء', publish_hold:'إيقاف النشر التلقائي', publish_release:'السماح بالنشر بعد الموافقة'};
+  const RSTAT = {pending:'بانتظار التنفيذ', accepted:'قيد التنفيذ', done:'نُفّذ', rejected:'رُفض'};
+  const toast = (m) => { const t = el('div', 'toast', m); document.body.appendChild(t); setTimeout(() => t.remove(), 3500); };
+
+  // tabs
+  document.querySelectorAll('.tabs button').forEach((b) => b.addEventListener('click', () => {
+    document.querySelectorAll('.tabs button').forEach((x) => x.setAttribute('aria-selected', x === b));
+    document.querySelectorAll('main > section').forEach((s) => s.hidden = s.id !== b.dataset.tab);
+    history.replaceState(null, '', '#' + b.dataset.tab);
+  }));
+  const h = location.hash.slice(1); const tb = document.querySelector(`.tabs button[data-tab="${h}"]`); if (tb) tb.click();
+
+  // lightbox
+  const lb = $('lb'); lb.addEventListener('click', () => lb.close());
+  const openImg = (url, cap) => { $('lbImg').src = url; $('lbImg').alt = cap; $('lbCap').textContent = cap; lb.showModal(); };
+
+  const state = {run: null, control: null, logs: [], agents: [], scenes: [], projects: [], requests: [], media: []};
+  let canWrite = false;
+
+  function setConn(kind, txt) { $('connDot').className = 'dot ' + kind; $('connTxt').textContent = txt; }
+
+  // ---------- renderers ----------
+  function renderRun() {
+    const r = state.run;
+    if (!r) { $('sysTxt').textContent = 'لا توجد حالة تشغيل مسجلة'; return; }
+    $('sysTxt').textContent = STATUS[r.status] || r.status || '—';
+    $('sysDot').className = 'dot ' + (r.status === 'running' ? 'live' : r.status === 'failed' ? 'bad' : r.status === 'paused' ? 'warn' : '');
+    $('nStatus').textContent = STATUS[r.status] || r.status || '—';
+    $('nAgent').textContent = r.agent || '—'; $('nStage').textContent = r.stage || '—'; $('nTool').textContent = r.tool || '—';
+    $('nTask').textContent = r.task || ''; $('runId').textContent = r.run_id ? `تشغيل ${r.run_id}` : '';
+    $('hb').textContent = r.heartbeat_at ? `آخر نبضة من النظام ${ago(r.heartbeat_at)}` : '';
+    const p = r.progress;
+    const has = p && typeof p.done === 'number' && typeof p.total === 'number' && p.total > 0;
+    $('progBox').hidden = !has; $('progNone').hidden = !!has;
+    if (has) {
+      const pct = Math.min(100, (p.done / p.total) * 100);
+      $('progBar').style.width = pct.toFixed(1) + '%';
+      $('progNum').textContent = `${fmt(p.done)} / ${fmt(p.total)} ${p.unit || ''} (${pct.toFixed(0)}٪)`;
+      $('progLbl').textContent = (p.label || '') + (p.at ? ` — تحديث ${ago(p.at)}` : '');
+    }
+    $('nextRun').textContent = r.next_run ? `التشغيل المجدول القادم: ${tfmt(r.next_run)}` : '';
+    const s = safeUrl(r.snapshot_url);
+    $('snapImg').hidden = !s; $('snapNone').hidden = !!s;
+    if (s && $('snapImg').getAttribute('src') !== s) $('snapImg').src = s;
+    $('snapTime').textContent = s && r.snapshot_at ? `التُقطت ${ago(r.snapshot_at)}${r.snapshot_label ? ' — ' + r.snapshot_label : ''}` : '';
+  }
+  function renderControl() {
+    const c = state.control || {};
+    const hold = !!c.publish_hold;
+    $('pubTxt').textContent = hold ? 'النشر موقوف' : 'النشر التلقائي مفعّل';
+    $('pubDot').className = 'dot ' + (hold ? 'bad' : 'warn');
+    $('holdBtn').textContent = hold ? 'إلغاء إيقاف النشر' : 'إيقاف النشر التلقائي';
+    $('holdBtn').classList.toggle('on', hold);
+    $('ctrlNote').textContent = (c.paused ? 'النظام في وضع الإيقاف المؤقت: خط الإنتاج يحفظ حالته ويتوقف عند أول نقطة فحص. ' : '') +
+      (c.publish_hold ? 'النشر موقوف: يُنتج المحرك ويحفظ ولا يرفع إلى يوتيوب. ' : 'النشر التلقائي يعمل للفيديوهات التي تجتاز فحص الجودة، عند توفر صلاحية يوتيوب. ');
+  }
+  function renderRequests() {
+    const body = $('reqBody'); body.replaceChildren();
+    if (!state.requests.length) { const tr = body.insertRow(); const td = tr.insertCell(); td.colSpan = 5; td.className = 'empty'; td.textContent = 'لا توجد طلبات بعد.'; return; }
+    state.requests.forEach((q) => {
+      const tr = body.insertRow();
+      tr.insertCell().textContent = tfmt(q.at);
+      tr.insertCell().textContent = ACT[q.action] || q.action;
+      tr.insertCell().textContent = [q.project, q.scene, q.note].filter(Boolean).join(' · ') || '—';
+      const s = tr.insertCell(); s.appendChild(el('span', 'k ' + (q.status === 'done' ? 'fix' : q.status === 'rejected' ? 'error' : 'cmd'), RSTAT[q.status] || q.status));
+      tr.insertCell().textContent = q.result || '';
+    });
+  }
+  function allEvents() { return (state.logs || []).slice().sort((a, b) => String(b.at).localeCompare(String(a.at))); }
+  function renderLog() {
+    const ev = allEvents(); const fa = $('fAgent').value, fk = $('fKind').value;
+    const shown = ev.filter((e) => (!fa || e.agent === fa) && (!fk || e.kind === fk)).slice(0, 400);
+    $('logCount').textContent = `${fmt(shown.length)} من ${fmt(ev.length)} عملية`;
+    const box = $('log'); box.replaceChildren();
+    if (!shown.length) { box.appendChild(el('div', 'empty', 'لا توجد عمليات مسجلة بهذا التصفية.')); return; }
+    shown.forEach((e) => {
+      const r = el('div', 'e');
+      r.appendChild(el('span', 't', tfmt(e.at)));
+      r.appendChild(el('span', 'mut', e.agent || '—'));
+      const m = el('span'); m.appendChild(el('span', 'k ' + (e.kind || ''), e.kind || 'log'));
+      m.appendChild(document.createTextNode(e.msg || ''));
+      if (e.tool) m.appendChild(el('span', 'mut sm', ` — ${e.tool}`));
+      if (e.detail) { m.appendChild(el('br')); m.appendChild(el('span', 'mut sm', e.detail)); }
+      r.appendChild(m); box.appendChild(r);
+    });
+  }
+  function renderAgents() {
+    const ev = allEvents(); const box = $('agents'); box.replaceChildren();
+    const fa = $('fAgent'); const cur = fa.value; fa.replaceChildren(new Option('كل الوكلاء', ''));
+    if (!state.agents.length) { box.appendChild(el('div', 'empty', 'لا توجد قائمة وكلاء.')); return; }
+    state.agents.forEach((a) => {
+      fa.appendChild(new Option(a.name_ar, a.name_ar));
+      const last = ev.find((e) => e.agent === a.name_ar);
+      const active = state.run && state.run.status === 'running' && state.run.agent === a.name_ar;
+      const c = el('div', 'agent' + (active ? ' active' : ''));
+      c.appendChild(el('b', null, a.name_ar));
+      c.appendChild(el('span', null, active ? `يعمل الآن: ${state.run.stage || ''}` : last ? `${last.msg} — ${tfmt(last.at)}` : 'لا توجد عملية مسجلة بعد'));
+      box.appendChild(c);
+    });
+    fa.value = cur;
+  }
+  function renderTargets() {
+    const s = $('tgtScene'), p = $('tgtProj'); const sv = s.value, pv = p.value;
+    s.replaceChildren(new Option('—', '')); p.replaceChildren(new Option('—', ''));
+    state.scenes.forEach((x) => s.appendChild(new Option(x.label, x.id)));
+    state.projects.forEach((x) => p.appendChild(new Option(x.label, x.id)));
+    s.value = sv; p.value = pv || (state.projects[0] && state.projects[0].id) || '';
+  }
+  function renderMedia() {
+    const m = state.media;
+    const vids = m.filter((x) => x.kind === 'video'), imgs = m.filter((x) => x.kind === 'image'), aud = m.filter((x) => x.kind === 'audio');
+    // video list
+    const vl = $('vList'); vl.replaceChildren();
+    if (!vids.length) vl.appendChild(el('div', 'empty', 'لا توجد فيديوهات بعد.'));
+    vids.forEach((v, i) => {
+      const b = el('button', 'item'); b.type = 'button';
+      b.appendChild(el('span', 'k ' + (v.role === 'final' ? 'fix' : 'cmd'), v.role === 'final' ? 'نهائي' : 'أولي'));
+      b.appendChild(el('span', null, v.label));
+      b.addEventListener('click', () => playVideo(v, b)); vl.appendChild(b);
+      if (i === 0 && !$('vPlayer').getAttribute('src')) playVideo(v, b, true);
+    });
+    // gallery
+    const g = $('gal'); g.replaceChildren();
+    if (!imgs.length) g.appendChild(el('div', 'empty', 'لا توجد صور بعد.'));
+    imgs.forEach((x) => { const u = safeUrl(x.url); if (!u) return; const f = el('figure'); const im = el('img'); im.loading = 'lazy'; im.src = u; im.alt = x.label; f.appendChild(im); f.appendChild(el('figcaption', null, x.label)); f.addEventListener('click', () => openImg(u, x.label)); g.appendChild(f); });
+    // audio A/B
+    state.before = aud.find((x) => x.role === 'before_mix'); state.after = aud.find((x) => x.role === 'after_mix');
+    if (!$('abPlayer').getAttribute('src') && (state.after || state.before)) setAB(state.after ? 'after' : 'before', false);
+    const st = $('stems'); st.replaceChildren();
+    const stems = aud.filter((x) => x.role === 'stem');
+    if (!stems.length) st.appendChild(el('div', 'empty', 'لا توجد مسارات بعد.'));
+    stems.forEach((x) => { const u = safeUrl(x.url); if (!u) return; const d = el('div'); d.appendChild(el('div', 'sm', x.label)); const a = el('audio'); a.controls = true; a.preload = 'none'; a.src = u; d.appendChild(a); st.appendChild(d); });
+    const sm = imgs.find((x) => x.role === 'sound_map'); const box = $('smap'); box.replaceChildren();
+    if (sm && safeUrl(sm.url)) { const im = el('img'); im.src = sm.url; im.alt = sm.label; im.style.width = '100%'; im.style.borderRadius = '10px'; im.style.cursor = 'zoom-in'; im.addEventListener('click', () => openImg(sm.url, sm.label)); box.appendChild(im); }
+    else box.appendChild(el('div', 'empty', 'لا توجد خريطة صوت بعد.'));
+  }
+  function playVideo(v, btn, quiet) {
+    const u = safeUrl(v.url); if (!u) return;
+    const p = $('vPlayer'); p.src = u; $('vTitle').textContent = v.label;
+    $('vMeta').textContent = [v.project, v.meta].filter(Boolean).join(' · ');
+    document.querySelectorAll('#vList .item').forEach((x) => x.setAttribute('aria-current', x === btn));
+    if (!quiet) p.play().catch(() => {});
+  }
+  function setAB(which, keep = true) {
+    const src = which === 'after' ? state.after : state.before; if (!src || !safeUrl(src.url)) return;
+    const p = $('abPlayer'); const t = keep ? p.currentTime : 0; const playing = keep && !p.paused;
+    p.src = src.url; p.addEventListener('loadedmetadata', () => { try { p.currentTime = Math.min(t, p.duration || t); } catch (_) {} if (playing) p.play().catch(() => {}); }, {once: true});
+    $('abLbl').textContent = src.label; $('abBefore').classList.toggle('pri', which === 'before'); $('abAfter').classList.toggle('pri', which === 'after');
+  }
+  $('abBefore').addEventListener('click', () => setAB('before')); $('abAfter').addEventListener('click', () => setAB('after'));
+
+  function renderCatalog(id, d) {
+    if (id === 'agents') { state.agents = d.items || []; renderAgents(); }
+    if (id === 'targets') { state.scenes = d.scenes || []; state.projects = d.projects || []; renderTargets(); }
+    if (id === 'sfx') {
+      $('sfxProj').textContent = d.project ? `في ${d.project}` : '';
+      const b = $('sfxBody'); b.replaceChildren();
+      (d.items || []).forEach((s) => {
+        const tr = b.insertRow();
+        tr.insertCell().textContent = s.id; tr.insertCell().textContent = s.category || '—';
+        const c = tr.insertCell(); c.className = 'num'; c.textContent = (s.cues || []).map((t) => Number(t).toFixed(2)).join('، ') || '—';
+        tr.insertCell().textContent = s.license; const src = tr.insertCell(); src.className = 'sm mut'; src.textContent = `${s.author} — ${s.source}`;
+        const pl = tr.insertCell(); const u = safeUrl(s.url);
+        if (u) { const a = el('audio'); a.controls = true; a.preload = 'none'; a.src = u; a.style.minWidth = '180px'; pl.appendChild(a); } else pl.textContent = '—';
+      });
+    }
+    if (id === 'videos') {
+      const b = $('vidBody'); b.replaceChildren();
+      const ST = {published:'منشور', ready:'جاهز', scheduled:'مجدول', blocked:'متوقف', private:'خاص'};
+      (d.items || []).forEach((v) => {
+        const tr = b.insertRow(); tr.insertCell().textContent = v.title; tr.insertCell().textContent = v.kind;
+        const s = tr.insertCell(); s.className = 'state-' + v.state; s.textContent = ST[v.state] || v.state;
+        tr.insertCell().textContent = v.date || '—'; const n = tr.insertCell(); n.className = 'num'; n.textContent = typeof v.views === 'number' ? fmt(v.views) : '—';
+        tr.insertCell().textContent = v.note || '';
+      });
+    }
+    if (id === 'channel') { $('yViews').textContent = fmt(d.views); $('ySubs').textContent = fmt(d.subscribers); $('yPub').textContent = fmt(d.public_videos); $('yAsOf').textContent = d.as_of ? `حتى ${d.as_of} — ${d.source || ''}` : ''; }
+    if (id === 'traffic') {
+      $('tPeriod').textContent = d.period || ''; const box = $('tBars'); box.replaceChildren();
+      const items = d.items || []; const mx = Math.max(1, ...items.map((x) => x.views || 0));
+      items.forEach((x) => { const r = el('div', 'b'); r.appendChild(el('span', null, x.source)); const w = el('span'); const i = el('i'); i.style.width = (100 * (x.views || 0) / mx) + '%'; w.appendChild(i); r.appendChild(w); r.appendChild(el('span', 'num', fmt(x.views))); r.title = `${x.minutes} دقيقة مشاهدة`; box.appendChild(r); });
+      if (!items.length) box.appendChild(el('div', 'empty', 'لا توجد بيانات.'));
+    }
+    if (id === 'files') {
+      const b = $('fileBody'); b.replaceChildren();
+      (d.items || []).forEach((f) => { const tr = b.insertRow(); tr.insertCell().textContent = f.path; tr.insertCell().textContent = f.role || ''; tr.insertCell().textContent = f.saved_to || ''; const s = tr.insertCell(); s.className = 'num'; s.textContent = f.size ? (f.size > 1e6 ? (f.size / 1e6).toFixed(1) + ' MB' : Math.round(f.size / 1e3) + ' KB') : '—'; tr.insertCell().textContent = f.at || ''; });
+    }
+    if (id === 'tools') {
+      const b = $('toolBody'); b.replaceChildren();
+      (d.items || []).forEach((t) => { const tr = b.insertRow(); tr.insertCell().textContent = t.name; tr.insertCell().textContent = t.area; const s = tr.insertCell(); s.className = t.status === 'adopted' ? 'state-published' : 'mut'; s.textContent = t.status === 'adopted' ? 'معتمدة' : t.status; tr.insertCell().textContent = t.test_result || ''; tr.insertCell().textContent = t.license || ''; });
+    }
+  }
+  $('fAgent').addEventListener('change', renderLog); $('fKind').addEventListener('change', renderLog);
+  setInterval(() => { if (state.run) $('hb').textContent = state.run.heartbeat_at ? `آخر نبضة من النظام ${ago(state.run.heartbeat_at)}` : ''; }, 15000);
+
+  // ---------- controls ----------
+  let busy = false;
+  async function request(action) {
+    if (busy) return; busy = true;
+    try {
+      const scene = $('tgtScene').value, project = $('tgtProj').value, note = $('reqNote').value.trim().slice(0, 300);
+      if (action === 'rerender_scene' && !scene) { toast('اختر المشهد أولاً.'); return; }
+      if (action === 'publish_hold' && state.control && state.control.publish_hold) action = 'publish_release';
+      const r = await api('/api/request', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action, project, scene, note }) });
+      $('reqNote').value = '';
+      toast(`سُجّل الطلب: ${ACT[action]}` + (r.dispatched ? ' — أُوقظ المحرك الآن' : r.dispatched === false ? ' — تعذّر إيقاظ المحرك فوراً، سيلتقطه في دورته القادمة' : ' — سيلتقطه المحرك في دورته القادمة'));
+      loadAll().catch(() => {});
+    } catch (e) { if (String(e.message) !== 'login') toast('تعذّر حفظ الطلب: ' + e.message); }
+    finally { busy = false; }
+  }
+  document.querySelectorAll('[data-act]').forEach((b) => b.addEventListener('click', () => request(b.dataset.act)));
+
+  // ---------- live data: REST + Server-Sent Events from the control-room backend ----------
+  async function api(path, opts) {
+    const r = await fetch(path, { credentials: 'same-origin', ...(opts || {}) });
+    if (r.status === 401) { showLogin(); throw new Error('login'); }
+    if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || r.status);
+    return r.json();
+  }
+  function applyLive(s) {
+    state.run = s.run; state.control = s.control || {}; state.requests = s.requests || []; state.logs = s.logs || [];
+    renderRun(); renderControl(); renderRequests(); renderLog(); renderAgents();
+  }
+  async function loadAll() {
+    const s = await api('/api/state');
+    applyLive(s);
+    state.media = (s.media || []).slice().sort((a, b) => (a.order || 0) - (b.order || 0));
+    renderMedia();
+    Object.entries(s.catalog || {}).forEach(([k, v]) => renderCatalog(k, v));
+    setConn('live', 'متصل بالخادم');
+  }
+  let es = null, lastFull = 0;
+  function openStream() {
+    if (es) es.close();
+    es = new EventSource('/api/stream');
+    es.addEventListener('live', (ev) => {
+      const s = JSON.parse(ev.data);
+      const before = state.run && state.run.status;
+      applyLive(s);
+      setConn('live', 'مباشر — يتحدث تلقائياً');
+      if ((before !== (s.run && s.run.status)) || Date.now() - lastFull > 60000) { lastFull = Date.now(); loadAll().catch(() => {}); }
+    });
+    es.onerror = () => setConn('warn', 'إعادة الاتصال…');
+  }
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { if (es) { es.close(); es = null; } } else if (!es && canWrite) { openStream(); loadAll().catch(() => {}); } });
+  function showLogin() { $('login').hidden = false; }
+  $('loginForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const r = await fetch('/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: $('pw').value }) });
+    if (r.ok) { $('login').hidden = true; $('pw').value = ''; start(); } else $('loginErr').textContent = 'كلمة المرور غير صحيحة';
+  });
+  async function start() {
+    try { await loadAll(); canWrite = true; document.querySelectorAll('[data-act]').forEach((b) => b.disabled = false); openStream(); }
+    catch (e) { if (String(e.message) !== 'login') setConn('bad', 'تعذّر الاتصال: ' + e.message); }
+  }
+  start();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1592 @@
+{
+ "media": [
+  {
+   "order": 0,
+   "kind": "video",
+   "role": "original",
+   "label": "الحلقة التجريبية 16:9 — قبل الهندسة الصوتية",
+   "project": "الكورة الطايرة (تجريبي)",
+   "src": "studio/out/original/zaqzouq_pilot_ORIGINAL.mp4",
+   "created_at": "2026-12-02",
+   "id": "seed-zaqzouq_pilot_ORIGINAL",
+   "pathname": "projects/pilot-flying-ball/zaqzouq_pilot_ORIGINAL.mp4",
+   "file": "zaqzouq_pilot_ORIGINAL.mp4"
+  },
+  {
+   "order": 1,
+   "kind": "video",
+   "role": "original",
+   "label": "الشورت 9:16 — قبل الهندسة الصوتية",
+   "project": "الكورة الطايرة (تجريبي)",
+   "src": "studio/out/original/zaqzouq_short_ORIGINAL.mp4",
+   "created_at": "2026-12-02",
+   "id": "seed-zaqzouq_short_ORIGINAL",
+   "pathname": "projects/pilot-flying-ball/zaqzouq_short_ORIGINAL.mp4",
+   "file": "zaqzouq_short_ORIGINAL.mp4"
+  },
+  {
+   "order": 2,
+   "kind": "video",
+   "role": "final",
+   "label": "الشورت 9:16 — النهائي بعد المكساج والماستر",
+   "project": "الكورة الطايرة (تجريبي)",
+   "src": "studio/out/zaqzouq_short_SOUND_DESIGN.mp4",
+   "created_at": "2026-12-02",
+   "id": "seed-zaqzouq_short_SOUND_DESIGN",
+   "pathname": "projects/pilot-flying-ball/zaqzouq_short_SOUND_DESIGN.mp4",
+   "file": "zaqzouq_short_SOUND_DESIGN.mp4"
+  },
+  {
+   "order": 3,
+   "kind": "audio",
+   "role": "before_mix",
+   "label": "الصوت قبل المكساج (الشورت الأصلي)",
+   "project": "الكورة الطايرة (تجريبي)",
+   "src": "studio/out/original/zaqzouq_short_ORIGINAL.mp4",
+   "created_at": "2026-12-02",
+   "id": "seed-mix_before",
+   "pathname": "projects/pilot-flying-ball/mix_before.mp4",
+   "file": "mix_before.mp4"
+  },
+  {
+   "order": 4,
+   "kind": "audio",
+   "role": "after_mix",
+   "label": "الصوت بعد المكساج والماستر (-14 LUFS)",
+   "project": "الكورة الطايرة (تجريبي)",
+   "src": "studio/out/audio_post/master.wav",
+   "created_at": "2026-12-02",
+   "id": "seed-mix_after",
+   "pathname": "projects/pilot-flying-ball/mix_after.mp4",
+   "file": "mix_after.mp4"
+  },
+  {
+   "order": 5,
+   "kind": "audio",
+   "role": "stem",
+   "label": "مسار: الحوار",
+   "project": "الكورة الطايرة (تجريبي)",
+   "src": "studio/out/audio_post/stems/01_Dialogue.wav",
+   "created_at": "2026-12-02",
+   "id": "seed-stem_01_Dialogue",
+   "pathname": "projects/pilot-flying-ball/stem_01_Dialogue.mp4",
+   "file": "stem_01_Dialogue.mp4"
+  },
+  {
+   "order": 6,
+   "kind": "audio",
+   "role": "stem",
+   "label": "مسار: الغناء",
+   "project": "الكورة الطايرة (تجريبي)",
+   "src": "studio/out/audio_post/stems/02_Vocals.wav",
+   "created_at": "2026-12-02",
+   "id": "seed-stem_02_Vocals",
+   "pathname": "projects/pilot-flying-ball/stem_02_Vocals.mp4",
+   "file": "stem_02_Vocals.mp4"
+  },
+  {
+   "order": 7,
+   "kind": "audio",
+   "role": "stem",
+   "label": "مسار: الموسيقى",
+   "project": "الكورة الطايرة (تجريبي)",
+   "src": "studio/out/audio_post/stems/03_Music.wav",
+   "created_at": "2026-12-02",
+   "id": "seed-stem_03_Music",
+   "pathname": "projects/pilot-flying-ball/stem_03_Music.mp4",
+   "file": "stem_03_Music.mp4"
+  },
+  {
+   "order": 8,
+   "kind": "audio",
+   "role": "stem",
+   "label": "مسار: فولي",
+   "project": "الكورة الطايرة (تجريبي)",
+   "src": "studio/out/audio_post/stems/04_Foley.wav",
+   "created_at": "2026-12-02",
+   "id": "seed-stem_04_Foley",
+   "pathname": "projects/pilot-flying-ball/stem_04_Foley.mp4",
+   "file": "stem_04_Foley.mp4"
+  },
+  {
+   "order": 9,
+   "kind": "audio",
+   "role": "stem",
+   "label": "مسار: مؤثرات كرتونية",
+   "project": "الكورة الطايرة (تجريبي)",
+   "src": "studio/out/audio_post/stems/05_CartoonSFX.wav",
+   "created_at": "2026-12-02",
+   "id": "seed-stem_05_CartoonSFX",
+   "pathname": "projects/pilot-flying-ball/stem_05_CartoonSFX.mp4",
+   "file": "stem_05_CartoonSFX.mp4"
+  },
+  {
+   "order": 10,
+   "kind": "audio",
+   "role": "stem",
+   "label": "مسار: أجواء",
+   "project": "الكورة الطايرة (تجريبي)",
+   "src": "studio/out/audio_post/stems/06_Ambience.wav",
+   "created_at": "2026-12-02",
+   "id": "seed-stem_06_Ambience",
+   "pathname": "projects/pilot-flying-ball/stem_06_Ambience.mp4",
+   "file": "stem_06_Ambience.mp4"
+  },
+  {
+   "order": 11,
+   "kind": "audio",
+   "role": "stem",
+   "label": "مسار: انتقالات",
+   "project": "الكورة الطايرة (تجريبي)",
+   "src": "studio/out/audio_post/stems/07_Transitions.wav",
+   "created_at": "2026-12-02",
+   "id": "seed-stem_07_Transitions",
+   "pathname": "projects/pilot-flying-ball/stem_07_Transitions.mp4",
+   "file": "stem_07_Transitions.mp4"
+  },
+  {
+   "order": 12,
+   "kind": "image",
+   "role": "frame",
+   "label": "لقطة 1.2 ث — الافتتاحية",
+   "project": "الكورة الطايرة (تجريبي)",
+   "src": "studio/out/s_1.2.png",
+   "created_at": "2026-12-02",
+   "id": "seed-s_1_2",
+   "pathname": "projects/pilot-flying-ball/s_1_2.jpg",
+   "file": "s_1_2.jpg"
+  },
+  {
+   "order": 13,
+   "kind": "image",
+   "role": "frame",
+   "label": "لقطة 5 ث",
+   "project": "الكورة الطايرة (تجريبي)",
+   "src": "studio/out/s_5.png",
+   "created_at": "2026-12-02",
+   "id": "seed-s_5",
+   "pathname": "projects/pilot-flying-ball/s_5.jpg",
+   "file": "s_5.jpg"
+  },
+  {
+   "order": 14,
+   "kind": "image",
+   "role": "frame",
+   "label": "لقطة 12.4 ث — الضربة",
+   "project": "الكورة الطايرة (تجريبي)",
+   "src": "studio/out/s_12.4.png",
+   "created_at": "2026-12-02",
+   "id": "seed-s_12_4",
+   "pathname": "projects/pilot-flying-ball/s_12_4.jpg",
+   "file": "s_12_4.jpg"
+  },
+  {
+   "order": 15,
+   "kind": "image",
+   "role": "frame",
+   "label": "لقطة 18 ث",
+   "project": "الكورة الطايرة (تجريبي)",
+   "src": "studio/out/s_18.png",
+   "created_at": "2026-12-02",
+   "id": "seed-s_18",
+   "pathname": "projects/pilot-flying-ball/s_18.jpg",
+   "file": "s_18.jpg"
+  },
+  {
+   "order": 16,
+   "kind": "image",
+   "role": "frame",
+   "label": "لقطة 12.2 ث (16:9)",
+   "project": "الكورة الطايرة (تجريبي)",
+   "src": "studio/out/frame_12.20.png",
+   "created_at": "2026-12-02",
+   "id": "seed-frame_12_20",
+   "pathname": "projects/pilot-flying-ball/frame_12_20.jpg",
+   "file": "frame_12_20.jpg"
+  },
+  {
+   "order": 17,
+   "kind": "image",
+   "role": "frame",
+   "label": "لقطة 17.8 ث (16:9)",
+   "project": "الكورة الطايرة (تجريبي)",
+   "src": "studio/out/frame_17.80.png",
+   "created_at": "2026-12-02",
+   "id": "seed-frame_17_80",
+   "pathname": "projects/pilot-flying-ball/frame_17_80.jpg",
+   "file": "frame_17_80.jpg"
+  },
+  {
+   "order": 18,
+   "kind": "image",
+   "role": "sheet",
+   "label": "ورقة لقطات الحلقة",
+   "project": "الكورة الطايرة (تجريبي)",
+   "src": "studio/out/contact.png",
+   "created_at": "2026-12-02",
+   "id": "seed-contact",
+   "pathname": "projects/pilot-flying-ball/contact.jpg",
+   "file": "contact.jpg"
+  },
+  {
+   "order": 19,
+   "kind": "image",
+   "role": "characters",
+   "label": "ورقة الشخصيات",
+   "project": "الكورة الطايرة (تجريبي)",
+   "src": "studio/sheet.png",
+   "created_at": "2026-12-02",
+   "id": "seed-sheet",
+   "pathname": "projects/pilot-flying-ball/sheet.jpg",
+   "file": "sheet.jpg"
+  },
+  {
+   "order": 20,
+   "kind": "image",
+   "role": "thumbnail",
+   "label": "الصورة المصغرة",
+   "project": "الكورة الطايرة (تجريبي)",
+   "src": "studio/out/thumb_test.jpg",
+   "created_at": "2026-12-02",
+   "id": "seed-thumb_test",
+   "pathname": "projects/pilot-flying-ball/thumb_test.jpg",
+   "file": "thumb_test.jpg"
+  },
+  {
+   "order": 21,
+   "kind": "image",
+   "role": "sound_map",
+   "label": "خريطة الصوت (المؤثرات على الزمن)",
+   "project": "الكورة الطايرة (تجريبي)",
+   "src": "studio/out/audio_post/sound_map.png",
+   "created_at": "2026-12-02",
+   "id": "seed-sound_map",
+   "pathname": "projects/pilot-flying-ball/sound_map.jpg",
+   "file": "sound_map.jpg"
+  }
+ ],
+ "catalog": {
+  "agents": {
+   "items": [
+    {
+     "id": "agent_executive",
+     "name_ar": "المدير التنفيذي",
+     "role": "executive",
+     "status": "active"
+    },
+    {
+     "id": "agent_researcher",
+     "name_ar": "الباحث",
+     "role": "researcher",
+     "status": "active"
+    },
+    {
+     "id": "agent_writer",
+     "name_ar": "الكاتب",
+     "role": "writer",
+     "status": "active"
+    },
+    {
+     "id": "agent_director",
+     "name_ar": "المخرج",
+     "role": "director",
+     "status": "active"
+    },
+    {
+     "id": "agent_designer",
+     "name_ar": "المصمم",
+     "role": "designer",
+     "status": "active"
+    },
+    {
+     "id": "agent_animator",
+     "name_ar": "المحرك",
+     "role": "animator",
+     "status": "active"
+    },
+    {
+     "id": "agent_sound_engineer",
+     "name_ar": "مهندس الصوت",
+     "role": "sound_engineer",
+     "status": "active"
+    },
+    {
+     "id": "agent_editor",
+     "name_ar": "المونتير",
+     "role": "editor",
+     "status": "active"
+    },
+    {
+     "id": "agent_seo",
+     "name_ar": "خبير SEO",
+     "role": "seo",
+     "status": "active"
+    },
+    {
+     "id": "agent_publisher",
+     "name_ar": "مدير النشر",
+     "role": "publisher",
+     "status": "active"
+    },
+    {
+     "id": "agent_analyst",
+     "name_ar": "محلل البيانات",
+     "role": "analyst",
+     "status": "active"
+    },
+    {
+     "id": "agent_qc",
+     "name_ar": "مراقب الجودة",
+     "role": "qc",
+     "status": "active"
+    },
+    {
+     "id": "agent_developer",
+     "name_ar": "المطور التقني",
+     "role": "developer",
+     "status": "active"
+    }
+   ]
+  },
+  "targets": {
+   "projects": [
+    {
+     "id": "proj_pilot_flying_ball",
+     "label": "الكورة الطايرة"
+    }
+   ],
+   "scenes": [
+    {
+     "id": "scene_pilot_1",
+     "label": "1. خطاف: زقزوق يقفز من العشب أمام الكاميرا (0.0–2.6 ث)"
+    },
+    {
+     "id": "scene_pilot_2",
+     "label": "2. لولو تصل وتلوّح؛ زقزوق يقفز نحوها (2.6–6.0 ث)"
+    },
+    {
+     "id": "scene_pilot_3",
+     "label": "3. تيمو يدحرج الكرة ثم يركلها عالياً (6.0–9.2 ث)"
+    },
+    {
+     "id": "scene_pilot_4",
+     "label": "4. الكل ينظر للأعلى؛ زقزوق يتحرك تحت الكرة (9.2–12.0 ث)"
+    },
+    {
+     "id": "scene_pilot_5",
+     "label": "5. بونك! الكرة على رأس زقزوق ودوخة (12.0–14.6 ث)"
+    },
+    {
+     "id": "scene_pilot_6",
+     "label": "6. ينفض نفسه ويضحك (14.6–16.4 ث)"
+    },
+    {
+     "id": "scene_pilot_7",
+     "label": "7. قفز جماعي على الإيقاع (16.4–20.4 ث)"
+    },
+    {
+     "id": "scene_pilot_8",
+     "label": "8. باي باي (20.4–24.0 ث)"
+    }
+   ]
+  },
+  "sfx": {
+   "project": "الشورت التجريبي «الكورة الطايرة»",
+   "items": [
+    {
+     "id": "celebration-confetti",
+     "category": "cartoon/celebration",
+     "license": "CC0-1.0",
+     "author": "Wyzowl SFX Kit",
+     "source": "wyzowl/sfx-kit/sounds/celebration/celebration-confetti.wav",
+     "cues": [
+      20.42
+     ],
+     "file": "sfx_celebration-confetti.mp4",
+     "pathname": "library/sfx_celebration-confetti.mp4"
+    },
+    {
+     "id": "chirp_question",
+     "category": "zaqzouq_voice",
+     "license": "Original channel asset",
+     "author": "Zaqzouq Kids (original)",
+     "source": "studio/audio.py/chirp_question",
+     "cues": [
+      10.2
+     ],
+     "file": "sfx_chirp_question.mp4",
+     "pathname": "library/sfx_chirp_question.mp4"
+    },
+    {
+     "id": "chirp_surprised",
+     "category": "zaqzouq_voice",
+     "license": "Original channel asset",
+     "author": "Zaqzouq Kids (original)",
+     "source": "studio/audio.py/chirp_surprised",
+     "cues": [
+      0.78
+     ],
+     "file": "sfx_chirp_surprised.mp4",
+     "pathname": "library/sfx_chirp_surprised.mp4"
+    },
+    {
+     "id": "chirps_happy",
+     "category": "zaqzouq_voice",
+     "license": "Original channel asset",
+     "author": "Zaqzouq Kids (original)",
+     "source": "studio/audio.py/chirps_happy",
+     "cues": [
+      3.5,
+      21.4
+     ],
+     "file": "sfx_chirps_happy.mp4",
+     "pathname": "library/sfx_chirps_happy.mp4"
+    },
+    {
+     "id": "chirps_laugh",
+     "category": "zaqzouq_voice",
+     "license": "Original channel asset",
+     "author": "Zaqzouq Kids (original)",
+     "source": "studio/audio.py/chirps_laugh",
+     "cues": [
+      15.05
+     ],
+     "file": "sfx_chirps_laugh.mp4",
+     "pathname": "library/sfx_chirps_laugh.mp4"
+    },
+    {
+     "id": "dizzy_birdies",
+     "category": "zaqzouq_voice",
+     "license": "Original channel asset",
+     "author": "Zaqzouq Kids (original)",
+     "source": "studio/audio.py/dizzy_birdies",
+     "cues": [
+      12.3
+     ],
+     "file": "sfx_dizzy_birdies.mp4",
+     "pathname": "library/sfx_dizzy_birdies.mp4"
+    },
+    {
+     "id": "move-zoom-out",
+     "category": "cartoon/bounce_spin_zoom",
+     "license": "CC0-1.0",
+     "author": "Wyzowl SFX Kit",
+     "source": "wyzowl/sfx-kit/sounds/bounce-spin-zoom/move-zoom-out.wav",
+     "cues": [
+      2.0
+     ],
+     "file": "sfx_move-zoom-out.mp4",
+     "pathname": "library/sfx_move-zoom-out.mp4"
+    },
+    {
+     "id": "pop-large-in",
+     "category": "cartoon/pops",
+     "license": "CC0-1.0",
+     "author": "Wyzowl SFX Kit",
+     "source": "wyzowl/sfx-kit/sounds/pops/pop-large-in.wav",
+     "cues": [
+      0.5
+     ],
+     "file": "sfx_pop-large-in.mp4",
+     "pathname": "library/sfx_pop-large-in.mp4"
+    },
+    {
+     "id": "pop-medium-in",
+     "category": "cartoon/pops",
+     "license": "CC0-1.0",
+     "author": "Wyzowl SFX Kit",
+     "source": "wyzowl/sfx-kit/sounds/pops/pop-medium-in.wav",
+     "cues": [
+      0.7
+     ],
+     "file": "sfx_pop-medium-in.mp4",
+     "pathname": "library/sfx_pop-medium-in.mp4"
+    },
+    {
+     "id": "pop-small-in",
+     "category": "cartoon/pops",
+     "license": "CC0-1.0",
+     "author": "Wyzowl SFX Kit",
+     "source": "wyzowl/sfx-kit/sounds/pops/pop-small-in.wav",
+     "cues": [
+      0.3,
+      2.7,
+      6.0,
+      9.2,
+      14.6,
+      16.4,
+      20.4
+     ],
+     "file": "sfx_pop-small-in.mp4",
+     "pathname": "library/sfx_pop-small-in.mp4"
+    },
+    {
+     "id": "shimmer-medium-soft",
+     "category": "cartoon/shimmers",
+     "license": "CC0-1.0",
+     "author": "Wyzowl SFX Kit",
+     "source": "wyzowl/sfx-kit/sounds/shimmers/shimmer-medium-soft.wav",
+     "cues": [
+      21.2
+     ],
+     "file": "sfx_shimmer-medium-soft.mp4",
+     "pathname": "library/sfx_shimmer-medium-soft.mp4"
+    },
+    {
+     "id": "shimmer-short-soft",
+     "category": "cartoon/shimmers",
+     "license": "CC0-1.0",
+     "author": "Wyzowl SFX Kit",
+     "source": "wyzowl/sfx-kit/sounds/shimmers/shimmer-short-soft.wav",
+     "cues": [
+      4.62
+     ],
+     "file": "sfx_shimmer-short-soft.mp4",
+     "pathname": "library/sfx_shimmer-short-soft.mp4"
+    },
+    {
+     "id": "soft_impactsoft_heavy_000",
+     "category": "foley/impacts_soft",
+     "license": "CC0-1.0",
+     "author": "Kenney",
+     "source": "lavenderdotpet/CC0-Public-Domain-Sounds/kenney_impactsounds/Audio/impactSoft_heavy_000.ogg",
+     "cues": [
+      8.62
+     ],
+     "file": "sfx_soft_impactsoft_heavy_000.mp4",
+     "pathname": "library/sfx_soft_impactsoft_heavy_000.mp4"
+    },
+    {
+     "id": "soft_impactsoft_medium_000",
+     "category": "foley/impacts_soft",
+     "license": "CC0-1.0",
+     "author": "Kenney",
+     "source": "lavenderdotpet/CC0-Public-Domain-Sounds/kenney_impactsounds/Audio/impactSoft_medium_000.ogg",
+     "cues": [
+      3.833,
+      16.95,
+      18.03,
+      19.99
+     ],
+     "file": "sfx_soft_impactsoft_medium_000.mp4",
+     "pathname": "library/sfx_soft_impactsoft_medium_000.mp4"
+    },
+    {
+     "id": "soft_impactsoft_medium_001",
+     "category": "foley/impacts_soft",
+     "license": "CC0-1.0",
+     "author": "Kenney",
+     "source": "lavenderdotpet/CC0-Public-Domain-Sounds/kenney_impactsounds/Audio/impactSoft_medium_001.ogg",
+     "cues": [
+      4.625,
+      16.99,
+      18.95,
+      20.03
+     ],
+     "file": "sfx_soft_impactsoft_medium_001.mp4",
+     "pathname": "library/sfx_soft_impactsoft_medium_001.mp4"
+    },
+    {
+     "id": "soft_impactsoft_medium_002",
+     "category": "foley/impacts_soft",
+     "license": "CC0-1.0",
+     "author": "Kenney",
+     "source": "lavenderdotpet/CC0-Public-Domain-Sounds/kenney_impactsounds/Audio/impactSoft_medium_002.ogg",
+     "cues": [
+      5.82,
+      17.03,
+      18.99
+     ],
+     "file": "sfx_soft_impactsoft_medium_002.mp4",
+     "pathname": "library/sfx_soft_impactsoft_medium_002.mp4"
+    },
+    {
+     "id": "soft_impactsoft_medium_003",
+     "category": "foley/impacts_soft",
+     "license": "CC0-1.0",
+     "author": "Kenney",
+     "source": "lavenderdotpet/CC0-Public-Domain-Sounds/kenney_impactsounds/Audio/impactSoft_medium_003.ogg",
+     "cues": [
+      12.91,
+      17.95,
+      19.03
+     ],
+     "file": "sfx_soft_impactsoft_medium_003.mp4",
+     "pathname": "library/sfx_soft_impactsoft_medium_003.mp4"
+    },
+    {
+     "id": "soft_impactsoft_medium_004",
+     "category": "foley/impacts_soft",
+     "license": "CC0-1.0",
+     "author": "Kenney",
+     "source": "lavenderdotpet/CC0-Public-Domain-Sounds/kenney_impactsounds/Audio/impactSoft_medium_004.ogg",
+     "cues": [
+      13.82,
+      17.99,
+      19.95
+     ],
+     "file": "sfx_soft_impactsoft_medium_004.mp4",
+     "pathname": "library/sfx_soft_impactsoft_medium_004.mp4"
+    },
+    {
+     "id": "spring_spring_03",
+     "category": "cartoon/springs",
+     "license": "CC0-1.0",
+     "author": "rubberduck (OpenGameArt 100 CC0 SFX)",
+     "source": "lavenderdotpet/CC0-Public-Domain-Sounds/100-CC0-SFX/spring_03.ogg",
+     "cues": [
+      0.62,
+      17.5
+     ],
+     "file": "sfx_spring_spring_03.mp4",
+     "pathname": "library/sfx_spring_spring_03.mp4"
+    },
+    {
+     "id": "spring_spring_04",
+     "category": "cartoon/springs",
+     "license": "CC0-1.0",
+     "author": "rubberduck (OpenGameArt 100 CC0 SFX)",
+     "source": "lavenderdotpet/CC0-Public-Domain-Sounds/100-CC0-SFX/spring_04.ogg",
+     "cues": [
+      3.4,
+      18.5
+     ],
+     "file": "sfx_spring_spring_04.mp4",
+     "pathname": "library/sfx_spring_spring_04.mp4"
+    },
+    {
+     "id": "spring_spring_05",
+     "category": "cartoon/springs",
+     "license": "CC0-1.0",
+     "author": "rubberduck (OpenGameArt 100 CC0 SFX)",
+     "source": "lavenderdotpet/CC0-Public-Domain-Sounds/100-CC0-SFX/spring_05.ogg",
+     "cues": [
+      12.08
+     ],
+     "file": "sfx_spring_spring_05.mp4",
+     "pathname": "library/sfx_spring_spring_05.mp4"
+    },
+    {
+     "id": "spring_spring_07",
+     "category": "cartoon/springs",
+     "license": "CC0-1.0",
+     "author": "rubberduck (OpenGameArt 100 CC0 SFX)",
+     "source": "lavenderdotpet/CC0-Public-Domain-Sounds/100-CC0-SFX/spring_07.ogg",
+     "cues": [
+      4.2,
+      19.5
+     ],
+     "file": "sfx_spring_spring_07.mp4",
+     "pathname": "library/sfx_spring_spring_07.mp4"
+    },
+    {
+     "id": "spring_spring_08",
+     "category": "cartoon/springs",
+     "license": "CC0-1.0",
+     "author": "rubberduck (OpenGameArt 100 CC0 SFX)",
+     "source": "lavenderdotpet/CC0-Public-Domain-Sounds/100-CC0-SFX/spring_08.ogg",
+     "cues": [
+      16.5
+     ],
+     "file": "sfx_spring_spring_08.mp4",
+     "pathname": "library/sfx_spring_spring_08.mp4"
+    },
+    {
+     "id": "spring_spring_09",
+     "category": "cartoon/springs",
+     "license": "CC0-1.0",
+     "author": "rubberduck (OpenGameArt 100 CC0 SFX)",
+     "source": "lavenderdotpet/CC0-Public-Domain-Sounds/100-CC0-SFX/spring_09.ogg",
+     "cues": [
+      5.4
+     ],
+     "file": "sfx_spring_spring_09.mp4",
+     "pathname": "library/sfx_spring_spring_09.mp4"
+    },
+    {
+     "id": "step_grass_footstep_grass_000",
+     "category": "foley/footsteps",
+     "license": "CC0-1.0",
+     "author": "Kenney",
+     "source": "lavenderdotpet/CC0-Public-Domain-Sounds/kenney_impactsounds/Audio/footstep_grass_000.ogg",
+     "cues": [
+      2.51,
+      3.635,
+      5.91,
+      7.035,
+      9.62,
+      10.47,
+      11.32
+     ],
+     "file": "sfx_step_grass_footstep_grass_000.mp4",
+     "pathname": "library/sfx_step_grass_footstep_grass_000.mp4"
+    },
+    {
+     "id": "step_grass_footstep_grass_001",
+     "category": "foley/footsteps",
+     "license": "CC0-1.0",
+     "author": "Kenney",
+     "source": "lavenderdotpet/CC0-Public-Domain-Sounds/kenney_impactsounds/Audio/footstep_grass_001.ogg",
+     "cues": [
+      2.735,
+      3.86,
+      6.135,
+      7.26,
+      9.79,
+      10.64,
+      11.49
+     ],
+     "file": "sfx_step_grass_footstep_grass_001.mp4",
+     "pathname": "library/sfx_step_grass_footstep_grass_001.mp4"
+    },
+    {
+     "id": "step_grass_footstep_grass_002",
+     "category": "foley/footsteps",
+     "license": "CC0-1.0",
+     "author": "Kenney",
+     "source": "lavenderdotpet/CC0-Public-Domain-Sounds/kenney_impactsounds/Audio/footstep_grass_002.ogg",
+     "cues": [
+      2.96,
+      4.085,
+      6.36,
+      7.485,
+      9.96,
+      10.81,
+      11.66
+     ],
+     "file": "sfx_step_grass_footstep_grass_002.mp4",
+     "pathname": "library/sfx_step_grass_footstep_grass_002.mp4"
+    },
+    {
+     "id": "step_grass_footstep_grass_003",
+     "category": "foley/footsteps",
+     "license": "CC0-1.0",
+     "author": "Kenney",
+     "source": "lavenderdotpet/CC0-Public-Domain-Sounds/kenney_impactsounds/Audio/footstep_grass_003.ogg",
+     "cues": [
+      3.185,
+      4.31,
+      6.585,
+      7.71,
+      10.13,
+      10.98,
+      11.83
+     ],
+     "file": "sfx_step_grass_footstep_grass_003.mp4",
+     "pathname": "library/sfx_step_grass_footstep_grass_003.mp4"
+    },
+    {
+     "id": "step_grass_footstep_grass_004",
+     "category": "foley/footsteps",
+     "license": "CC0-1.0",
+     "author": "Kenney",
+     "source": "lavenderdotpet/CC0-Public-Domain-Sounds/kenney_impactsounds/Audio/footstep_grass_004.ogg",
+     "cues": [
+      3.41,
+      4.535,
+      6.81,
+      7.935,
+      10.3,
+      11.15
+     ],
+     "file": "sfx_step_grass_footstep_grass_004.mp4",
+     "pathname": "library/sfx_step_grass_footstep_grass_004.mp4"
+    },
+    {
+     "id": "swish-soft",
+     "category": "transitions/whooshes",
+     "license": "CC0-1.0",
+     "author": "Wyzowl SFX Kit",
+     "source": "wyzowl/sfx-kit/sounds/swishes-and-zips/swish-soft.wav",
+     "cues": [
+      14.62,
+      14.74,
+      14.86
+     ],
+     "file": "sfx_swish-soft.mp4",
+     "pathname": "library/sfx_swish-soft.mp4"
+    },
+    {
+     "id": "whistle_fast_drop",
+     "category": "cartoon/slide_whistle",
+     "license": "CC0-1.0",
+     "author": "Ben Burnes",
+     "source": "lavenderdotpet/CC0-Public-Domain-Sounds/bb - Slide Whistle (Aug 2021)/Fast Drop.wav",
+     "cues": [
+      12.0
+     ],
+     "file": "sfx_whistle_fast_drop.mp4",
+     "pathname": "library/sfx_whistle_fast_drop.mp4"
+    },
+    {
+     "id": "whistle_fast_rise",
+     "category": "cartoon/slide_whistle",
+     "license": "CC0-1.0",
+     "author": "Ben Burnes",
+     "source": "lavenderdotpet/CC0-Public-Domain-Sounds/bb - Slide Whistle (Aug 2021)/Fast Rise.wav",
+     "cues": [
+      8.64
+     ],
+     "file": "sfx_whistle_fast_rise.mp4",
+     "pathname": "library/sfx_whistle_fast_rise.mp4"
+    },
+    {
+     "id": "whistle_quick_rise",
+     "category": "cartoon/slide_whistle",
+     "license": "CC0-1.0",
+     "author": "Ben Burnes",
+     "source": "lavenderdotpet/CC0-Public-Domain-Sounds/bb - Slide Whistle (Aug 2021)/Quick Rise.wav",
+     "cues": [
+      0.15
+     ],
+     "file": "sfx_whistle_quick_rise.mp4",
+     "pathname": "library/sfx_whistle_quick_rise.mp4"
+    },
+    {
+     "id": "whoosh-medium-soft",
+     "category": "transitions/whooshes",
+     "license": "CC0-1.0",
+     "author": "Wyzowl SFX Kit",
+     "source": "wyzowl/sfx-kit/sounds/whooshes/whoosh-medium-soft.wav",
+     "cues": [
+      8.7
+     ],
+     "file": "sfx_whoosh-medium-soft.mp4",
+     "pathname": "library/sfx_whoosh-medium-soft.mp4"
+    },
+    {
+     "id": "wood_impactwood_medium_000",
+     "category": "cartoon/bonks",
+     "license": "CC0-1.0",
+     "author": "Kenney",
+     "source": "lavenderdotpet/CC0-Public-Domain-Sounds/kenney_impactsounds/Audio/impactWood_medium_000.ogg",
+     "cues": [
+      12.0
+     ],
+     "file": "sfx_wood_impactwood_medium_000.mp4",
+     "pathname": "library/sfx_wood_impactwood_medium_000.mp4"
+    }
+   ]
+  },
+  "videos": {
+   "items": [
+    {
+     "title": "الكورة الطايرة (الشورت)",
+     "kind": "Short",
+     "state": "blocked",
+     "date": "2026-12-02",
+     "views": null,
+     "note": "test pilot: needs full QC + owner approval; upload needs a public file URL (Google Drive via Zapier)"
+    },
+    {
+     "title": "قِف!! أغنية عبور الشارع بأمان",
+     "kind": "طويل",
+     "state": "published",
+     "date": "2026-11-28",
+     "views": 3,
+     "note": ""
+    },
+    {
+     "title": "أغنية آداب الطعام #Shorts",
+     "kind": "Short",
+     "state": "published",
+     "date": "2026-11-27",
+     "views": 2,
+     "note": ""
+    },
+    {
+     "title": "أغنية آداب الطعام للأطفال",
+     "kind": "طويل",
+     "state": "published",
+     "date": "2026-11-27",
+     "views": 2,
+     "note": ""
+    },
+    {
+     "title": "أغنية أصوات الحيوانات للأطفال",
+     "kind": "طويل",
+     "state": "published",
+     "date": "2026-11-27",
+     "views": 4,
+     "note": "duplicate of Pere8Tem4jc"
+    },
+    {
+     "title": "مين مختبئ في المزرعة؟!",
+     "kind": "طويل",
+     "state": "published",
+     "date": "2026-11-27",
+     "views": 2,
+     "note": ""
+    },
+    {
+     "title": "تعلّم الألوان بالعربي وEnglish #shorts",
+     "kind": "Short",
+     "state": "published",
+     "date": "2026-11-25",
+     "views": 0,
+     "note": "embedding disabled"
+    },
+    {
+     "title": "3 عادات صحية مع زقزوق ولولو",
+     "kind": "Short",
+     "state": "published",
+     "date": "2026-11-24",
+     "views": 4,
+     "note": ""
+    },
+    {
+     "title": "أغنية الألوان للأطفال بالعربي والإنكليزي",
+     "kind": "طويل",
+     "state": "published",
+     "date": "2026-11-22",
+     "views": 38,
+     "note": ""
+    },
+    {
+     "title": "Zaqzouq Animal Sounds Song",
+     "kind": "طويل",
+     "state": "private",
+     "date": null,
+     "views": 0,
+     "note": ""
+    },
+    {
+     "title": "Zaqzouq2 Table Manners Song",
+     "kind": "Short",
+     "state": "private",
+     "date": null,
+     "views": 0,
+     "note": ""
+    }
+   ]
+  },
+  "channel": {
+   "views": 55,
+   "subscribers": 2,
+   "public_videos": 8,
+   "as_of": "2026-12-01",
+   "source": "YouTube Data API channels.list"
+  },
+  "traffic": {
+   "period": "2026-11-20 → 2026-12-01",
+   "items": [
+    {
+     "source": "الفيديوهات المقترحة",
+     "views": 28,
+     "minutes": 14.0
+    },
+    {
+     "source": "خلاصة Shorts",
+     "views": 6,
+     "minutes": 0
+    },
+    {
+     "source": "صفحة القناة",
+     "views": 5,
+     "minutes": 2.0
+    },
+    {
+     "source": "بحث يوتيوب",
+     "views": 4,
+     "minutes": 3.0
+    },
+    {
+     "source": "مباشر/غير معروف",
+     "views": 4,
+     "minutes": 5.0
+    },
+    {
+     "source": "المشتركون",
+     "views": 3,
+     "minutes": 1.0
+    },
+    {
+     "source": "روابط خارجية",
+     "views": 2,
+     "minutes": 0
+    }
+   ]
+  },
+  "files": {
+   "items": [
+    {
+     "path": "renders/zaqzouq_pilot_ORIGINAL.mp4",
+     "role": "render_16x9_original",
+     "saved_to": "Zaqzouq_Studio (مساحة العمل)",
+     "size": 4485737,
+     "at": "2026-12-02"
+    },
+    {
+     "path": "renders/zaqzouq_short_ORIGINAL.mp4",
+     "role": "render_9x16_original",
+     "saved_to": "Zaqzouq_Studio (مساحة العمل)",
+     "size": 5456967,
+     "at": "2026-12-02"
+    },
+    {
+     "path": "ready_to_publish/zaqzouq_short_SOUND_DESIGN.mp4",
+     "role": "final_9x16_sound_designed",
+     "saved_to": "Zaqzouq_Studio (مساحة العمل)",
+     "size": 5786792,
+     "at": "2026-12-02"
+    },
+    {
+     "path": "studio/audio.py",
+     "role": "كود/سجل",
+     "saved_to": "مشروع claude.ai «افلام انمي»",
+     "size": 6907,
+     "at": "2026-12-02"
+    },
+    {
+     "path": "studio/audio_post.py",
+     "role": "كود/سجل",
+     "saved_to": "مشروع claude.ai «افلام انمي»",
+     "size": 17726,
+     "at": "2026-12-02"
+    },
+    {
+     "path": "studio/characters.py",
+     "role": "كود/سجل",
+     "saved_to": "مشروع claude.ai «افلام انمي»",
+     "size": 14426,
+     "at": "2026-12-02"
+    },
+    {
+     "path": "studio/core.py",
+     "role": "كود/سجل",
+     "saved_to": "مشروع claude.ai «افلام انمي»",
+     "size": 6980,
+     "at": "2026-12-02"
+    },
+    {
+     "path": "studio/ep_pilot.py",
+     "role": "كود/سجل",
+     "saved_to": "مشروع claude.ai «افلام انمي»",
+     "size": 16460,
+     "at": "2026-12-02"
+    },
+    {
+     "path": "studio/make_short.py",
+     "role": "كود/سجل",
+     "saved_to": "مشروع claude.ai «افلام انمي»",
+     "size": 10684,
+     "at": "2026-12-02"
+    },
+    {
+     "path": "studio/scenes.py",
+     "role": "كود/سجل",
+     "saved_to": "مشروع claude.ai «افلام انمي»",
+     "size": 6066,
+     "at": "2026-12-02"
+    },
+    {
+     "path": "studio/sound_library.py",
+     "role": "كود/سجل",
+     "saved_to": "مشروع claude.ai «افلام انمي»",
+     "size": 8438,
+     "at": "2026-12-02"
+    },
+    {
+     "path": "studio/thumbs.py",
+     "role": "كود/سجل",
+     "saved_to": "مشروع claude.ai «افلام انمي»",
+     "size": 3665,
+     "at": "2026-12-02"
+    },
+    {
+     "path": "studio/setup.sh",
+     "role": "كود/سجل",
+     "saved_to": "مشروع claude.ai «افلام انمي»",
+     "size": 2048,
+     "at": "2026-12-02"
+    },
+    {
+     "path": "studio/LICENSES.json",
+     "role": "كود/سجل",
+     "saved_to": "مشروع claude.ai «افلام انمي»",
+     "size": 7971,
+     "at": "2026-12-02"
+    },
+    {
+     "path": "database/schema.sql",
+     "role": "قاعدة البيانات",
+     "saved_to": "مشروع claude.ai",
+     "size": 4482,
+     "at": "2026-12-02"
+    },
+    {
+     "path": "scripts/build_db.py",
+     "role": "قاعدة البيانات",
+     "saved_to": "مشروع claude.ai",
+     "size": 23530,
+     "at": "2026-12-02"
+    },
+    {
+     "path": "scripts/export_dashboard.py",
+     "role": "قاعدة البيانات",
+     "saved_to": "مشروع claude.ai",
+     "size": 4362,
+     "at": "2026-12-02"
+    },
+    {
+     "path": "database/zaqzouq_studio.db",
+     "role": "قاعدة البيانات",
+     "saved_to": "مساحة العمل (يُعاد بناؤها)",
+     "size": 270336,
+     "at": "2026-12-02"
+    }
+   ]
+  },
+  "tools": {
+   "items": [
+    {
+     "name": "pycairo + characters.py",
+     "area": "animation",
+     "status": "adopted",
+     "test_result": "24 s 720p in 8 s",
+     "license": "LGPL/MPL"
+    },
+    {
+     "name": "FFmpeg",
+     "area": "encode/measure",
+     "status": "adopted",
+     "test_result": "H.264/AAC, ebur128",
+     "license": "LGPL/GPL"
+    },
+    {
+     "name": "Pillow + raqm",
+     "area": "Arabic text",
+     "status": "adopted",
+     "test_result": "correct shaping",
+     "license": "HPND"
+    },
+    {
+     "name": "FluidSynth + FluidR3_GM + mido",
+     "area": "music",
+     "status": "adopted",
+     "test_result": "MIDI to stereo WAV",
+     "license": "LGPL/MIT"
+    },
+    {
+     "name": "pedalboard",
+     "area": "audio FX",
+     "status": "adopted",
+     "test_result": "EQ/comp chains; Limiter adds gain",
+     "license": "GPLv3"
+    },
+    {
+     "name": "pyloudnorm",
+     "area": "loudness",
+     "status": "adopted",
+     "test_result": "-14.0 LUFS matches ffmpeg",
+     "license": "MIT"
+    },
+    {
+     "name": "noisereduce",
+     "area": "denoise",
+     "status": "adopted",
+     "test_result": "footsteps cleaned",
+     "license": "MIT"
+    },
+    {
+     "name": "Librosa",
+     "area": "beat check",
+     "status": "adopted",
+     "test_result": "28-33 ms jump error",
+     "license": "ISC"
+    },
+    {
+     "name": "OpenCV",
+     "area": "motion analysis",
+     "status": "adopted",
+     "test_result": "peaks snap SFX",
+     "license": "Apache-2.0"
+    },
+    {
+     "name": "Rembg",
+     "area": "cutout",
+     "status": "standby",
+     "test_result": "works",
+     "license": "MIT"
+    },
+    {
+     "name": "Remotion 4",
+     "area": "motion graphics",
+     "status": "standby",
+     "test_result": "renders with Chrome",
+     "license": "Remotion license"
+    },
+    {
+     "name": "faster-whisper",
+     "area": "ASR",
+     "status": "failed",
+     "test_result": "models blocked",
+     "license": "MIT"
+    },
+    {
+     "name": "libass subtitles",
+     "area": "burned captions",
+     "status": "rejected",
+     "test_result": "drops Arabic glyphs",
+     "license": "ISC"
+    },
+    {
+     "name": "YouTube Data API (Zapier)",
+     "area": "research",
+     "status": "adopted",
+     "test_result": "search/videos work",
+     "license": "Google"
+    },
+    {
+     "name": "YouTube Analytics Get Report (Zapier)",
+     "area": "analytics",
+     "status": "adopted",
+     "test_result": "traffic sources work",
+     "license": "Google"
+    },
+    {
+     "name": "YouTube Upload (Zapier)",
+     "area": "publishing",
+     "status": "pending_owner",
+     "test_result": "needs public file URL",
+     "license": "Google"
+    },
+    {
+     "name": "ElevenLabs",
+     "area": "voices/singing",
+     "status": "pending_owner",
+     "test_result": "connection incomplete",
+     "license": "free plan"
+    },
+    {
+     "name": "SQLite 3",
+     "area": "database",
+     "status": "adopted",
+     "test_result": "this db",
+     "license": "Public domain"
+    }
+   ]
+  }
+ },
+ "logs": [
+  {
+   "at": "2026-12-02",
+   "agent": "المطور التقني",
+   "kind": "install",
+   "tool": "pycairo + characters.py",
+   "msg": "تنصيب واختبار: pycairo + characters.py",
+   "detail": "animation — 24 s 720p in 8 s — adopted"
+  },
+  {
+   "at": "2026-12-02",
+   "agent": "المطور التقني",
+   "kind": "install",
+   "tool": "FFmpeg",
+   "msg": "تنصيب واختبار: FFmpeg",
+   "detail": "encode/measure — H.264/AAC, ebur128 — adopted"
+  },
+  {
+   "at": "2026-12-02",
+   "agent": "المطور التقني",
+   "kind": "install",
+   "tool": "Pillow + raqm",
+   "msg": "تنصيب واختبار: Pillow + raqm",
+   "detail": "Arabic text — correct shaping — adopted"
+  },
+  {
+   "at": "2026-12-02",
+   "agent": "المطور التقني",
+   "kind": "install",
+   "tool": "FluidSynth + FluidR3_GM + mido",
+   "msg": "تنصيب واختبار: FluidSynth + FluidR3_GM + mido",
+   "detail": "music — MIDI to stereo WAV — adopted"
+  },
+  {
+   "at": "2026-12-02",
+   "agent": "المطور التقني",
+   "kind": "install",
+   "tool": "pedalboard",
+   "msg": "تنصيب واختبار: pedalboard",
+   "detail": "audio FX — EQ/comp chains; Limiter adds gain — adopted"
+  },
+  {
+   "at": "2026-12-02",
+   "agent": "المطور التقني",
+   "kind": "install",
+   "tool": "pyloudnorm",
+   "msg": "تنصيب واختبار: pyloudnorm",
+   "detail": "loudness — -14.0 LUFS matches ffmpeg — adopted"
+  },
+  {
+   "at": "2026-12-02",
+   "agent": "المطور التقني",
+   "kind": "install",
+   "tool": "noisereduce",
+   "msg": "تنصيب واختبار: noisereduce",
+   "detail": "denoise — footsteps cleaned — adopted"
+  },
+  {
+   "at": "2026-12-02",
+   "agent": "المطور التقني",
+   "kind": "install",
+   "tool": "Librosa",
+   "msg": "تنصيب واختبار: Librosa",
+   "detail": "beat check — 28-33 ms jump error — adopted"
+  },
+  {
+   "at": "2026-12-02",
+   "agent": "المطور التقني",
+   "kind": "install",
+   "tool": "OpenCV",
+   "msg": "تنصيب واختبار: OpenCV",
+   "detail": "motion analysis — peaks snap SFX — adopted"
+  },
+  {
+   "at": "2026-12-02",
+   "agent": "المطور التقني",
+   "kind": "install",
+   "tool": "Rembg",
+   "msg": "تنصيب واختبار: Rembg",
+   "detail": "cutout — works — standby"
+  },
+  {
+   "at": "2026-12-02",
+   "agent": "المطور التقني",
+   "kind": "install",
+   "tool": "Remotion 4",
+   "msg": "تنصيب واختبار: Remotion 4",
+   "detail": "motion graphics — renders with Chrome — standby"
+  },
+  {
+   "at": "2026-12-02",
+   "agent": "المطور التقني",
+   "kind": "install",
+   "tool": "faster-whisper",
+   "msg": "تنصيب واختبار: faster-whisper",
+   "detail": "ASR — models blocked — failed"
+  },
+  {
+   "at": "2026-12-02",
+   "agent": "المطور التقني",
+   "kind": "install",
+   "tool": "libass subtitles",
+   "msg": "تنصيب واختبار: libass subtitles",
+   "detail": "burned captions — drops Arabic glyphs — rejected"
+  },
+  {
+   "at": "2026-12-02",
+   "agent": "المطور التقني",
+   "kind": "install",
+   "tool": "YouTube Data API (Zapier)",
+   "msg": "تنصيب واختبار: YouTube Data API (Zapier)",
+   "detail": "research — search/videos work — adopted"
+  },
+  {
+   "at": "2026-12-02",
+   "agent": "المطور التقني",
+   "kind": "install",
+   "tool": "YouTube Analytics Get Report (Zapier)",
+   "msg": "تنصيب واختبار: YouTube Analytics Get Report (Zapier)",
+   "detail": "analytics — traffic sources work — adopted"
+  },
+  {
+   "at": "2026-12-02",
+   "agent": "المطور التقني",
+   "kind": "install",
+   "tool": "YouTube Upload (Zapier)",
+   "msg": "تنصيب واختبار: YouTube Upload (Zapier)",
+   "detail": "publishing — needs public file URL — pending_owner"
+  },
+  {
+   "at": "2026-12-02",
+   "agent": "المطور التقني",
+   "kind": "install",
+   "tool": "ElevenLabs",
+   "msg": "تنصيب واختبار: ElevenLabs",
+   "detail": "voices/singing — connection incomplete — pending_owner"
+  },
+  {
+   "at": "2026-12-02",
+   "agent": "المطور التقني",
+   "kind": "install",
+   "tool": "SQLite 3",
+   "msg": "تنصيب واختبار: SQLite 3",
+   "detail": "database — this db — adopted"
+  },
+  {
+   "at": "2026-12-02",
+   "agent": "مراقب الجودة",
+   "kind": "error",
+   "stage": "captions",
+   "msg": "libass dropped Arabic glyphs",
+   "detail": "السبب: subset font forms"
+  },
+  {
+   "at": "2026-12-02",
+   "agent": "المطور التقني",
+   "kind": "fix",
+   "stage": "captions",
+   "msg": "الحل: draw captions with Pillow+raqm"
+  },
+  {
+   "at": "2026-12-02",
+   "agent": "مراقب الجودة",
+   "kind": "error",
+   "stage": "fonts",
+   "msg": "boxes for Latin and ':' in Lalezar",
+   "detail": "السبب: fontsource subsets"
+  },
+  {
+   "at": "2026-12-02",
+   "agent": "المطور التقني",
+   "kind": "fix",
+   "stage": "fonts",
+   "msg": "الحل: merge arabic+latin with fontTools"
+  },
+  {
+   "at": "2026-12-02",
+   "agent": "مراقب الجودة",
+   "kind": "error",
+   "stage": "audio",
+   "msg": "master 1.8 dB too loud",
+   "detail": "السبب: pedalboard Limiter adds gain"
+  },
+  {
+   "at": "2026-12-02",
+   "agent": "المطور التقني",
+   "kind": "fix",
+   "stage": "audio",
+   "msg": "الحل: custom brickwall limiter"
+  },
+  {
+   "at": "2026-12-02",
+   "agent": "مراقب الجودة",
+   "kind": "error",
+   "stage": "render",
+   "msg": "black band during camera shake",
+   "detail": "السبب: view outside the set"
+  },
+  {
+   "at": "2026-12-02",
+   "agent": "المطور التقني",
+   "kind": "fix",
+   "stage": "render",
+   "msg": "الحل: clamp camera + EXTEND_PAD"
+  },
+  {
+   "at": "2026-12-01",
+   "agent": "مراقب الجودة",
+   "kind": "error",
+   "stage": "publishing",
+   "msg": "privacy/embedding change via API refused",
+   "detail": "السبب: safety check"
+  },
+  {
+   "at": "2026-12-01",
+   "agent": "المطور التقني",
+   "kind": "stage",
+   "stage": "publishing",
+   "msg": "متوقف: owner edits in Studio"
+  },
+  {
+   "at": "2026-12-02",
+   "agent": "مراقب الجودة",
+   "kind": "error",
+   "stage": "publishing",
+   "msg": "upload needs a public file URL",
+   "detail": "السبب: workspace cannot host files"
+  },
+  {
+   "at": "2026-12-02",
+   "agent": "المطور التقني",
+   "kind": "stage",
+   "stage": "publishing",
+   "msg": "متوقف: owner to connect Google Drive in Zapier"
+  },
+  {
+   "at": "2026-12-02",
+   "agent": "مراقب الجودة",
+   "kind": "error",
+   "stage": "system",
+   "msg": "CLAUDE.md with standing autonomous-publish rule refused",
+   "detail": "السبب: safety check: oversight"
+  },
+  {
+   "at": "2026-12-02",
+   "agent": "المطور التقني",
+   "kind": "stage",
+   "stage": "system",
+   "msg": "متوقف: publishing stays per-batch owner approval"
+  },
+  {
+   "at": "2026-12-02",
+   "agent": "مراقب الجودة",
+   "kind": "error",
+   "stage": "scheduler",
+   "msg": "running the daily task immediately refused",
+   "detail": "السبب: safety check"
+  },
+  {
+   "at": "2026-12-02",
+   "agent": "المطور التقني",
+   "kind": "stage",
+   "stage": "scheduler",
+   "msg": "متوقف: first run at its schedule"
+  },
+  {
+   "at": "2026-12-02",
+   "agent": "مراقب الجودة",
+   "kind": "error",
+   "stage": "environment",
+   "msg": "this chat is not linked to the owner's Windows PC",
+   "detail": "السبب: no device bridge"
+  },
+  {
+   "at": "2026-12-02",
+   "agent": "المطور التقني",
+   "kind": "stage",
+   "stage": "environment",
+   "msg": "متوقف: owner opens chat in Claude desktop app and adds a folder"
+  },
+  {
+   "at": "2026-12-02",
+   "agent": "المحرك",
+   "kind": "file",
+   "tool": "ffmpeg",
+   "msg": "حُفظ renders/zaqzouq_pilot_ORIGINAL.mp4",
+   "detail": "1280x720 · 24.0 ث · -22.6 LUFS / -1.2 dBTP · sha256 45c0cb8aabb2…"
+  },
+  {
+   "at": "2026-12-02",
+   "agent": "المحرك",
+   "kind": "file",
+   "tool": "ffmpeg",
+   "msg": "حُفظ renders/zaqzouq_short_ORIGINAL.mp4",
+   "detail": "1080x1920 · 24.0 ث · -23.4 LUFS / -0.9 dBTP · sha256 d886361f27b6…"
+  },
+  {
+   "at": "2026-12-02",
+   "agent": "مهندس الصوت",
+   "kind": "file",
+   "tool": "ffmpeg",
+   "msg": "حُفظ ready_to_publish/zaqzouq_short_SOUND_DESIGN.mp4",
+   "detail": "1080x1920 · 24.0 ث · -14.0 LUFS / -1.6 dBTP · sha256 e57ed1468c65…"
+  },
+  {
+   "at": "2026-12-02",
+   "agent": "مهندس الصوت",
+   "kind": "download",
+   "tool": "git sparse-checkout",
+   "msg": "تنزيل مكتبة المؤثرات CC0 (wyzowl/sfx-kit و lavenderdotpet/CC0-Public-Domain-Sounds)",
+   "detail": "222 صوتاً في الكتالوج، 35 منها في الشورت التجريبي"
+  },
+  {
+   "at": "2026-12-02T12:26:07+00:00",
+   "agent": "المدير التنفيذي",
+   "kind": "stage",
+   "tool": "claude-artifacts",
+   "msg": "إنشاء غرفة التحكم المباشرة وربطها بقاعدة البيانات والوسائط",
+   "detail": "22 ملف وسائط، 35 مؤثراً"
+  }
+ ]
+}

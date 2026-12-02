@@ -1,0 +1,61 @@
+name: produce
+# The Zaqzouq production engine. Runs without Claude and without any open chat.
+# - every 10 minutes: a short check; production starts only when the control room has a request,
+#   the daily episode is due (after 01:00 Baghdad), or a failed run needs a retry.
+# - on demand: the control room's "تشغيل النظام" button wakes it through workflow_dispatch (when a dispatch token is set).
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+    inputs:
+      reason: { description: "why", required: false, default: "manual" }
+permissions:
+  contents: read
+  id-token: write   # short-lived OIDC token proves to the control room that this repository is calling
+concurrency: { group: produce, cancel-in-progress: false }
+env:
+  ZQ_API_URL: ${{ vars.ZQ_API_URL || 'https://zaqzouq-control.vercel.app' }}
+  ZQ_SOUND_LIB: /home/runner/zaqzouq_sound_library
+  ZQ_WORK: /home/runner/zq_work
+jobs:
+  produce:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: check for work
+        id: check
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then echo "run=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          python studio/worker.py --check
+      - name: cache sound library
+        if: steps.check.outputs.run == 'true'
+        uses: actions/cache@v4
+        with: { path: /home/runner/zaqzouq_sound_library, key: sfx-lib-v1 }
+      - name: cache pip
+        if: steps.check.outputs.run == 'true'
+        uses: actions/cache@v4
+        with: { path: ~/.cache/pip, key: pip-v1 }
+      - name: set up studio
+        if: steps.check.outputs.run == 'true'
+        run: bash studio/setup.sh "$PWD/studio"
+      - name: produce
+        if: steps.check.outputs.run == 'true'
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+        run: python studio/worker.py
+      - name: keep run records
+        if: always() && steps.check.outputs.run == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: run-${{ github.run_id }}
+          path: |
+            /home/runner/zq_work/*.events.jsonl
+            /home/runner/zq_work/*/state.json
+            /home/runner/zq_work/*/qc.json
+          if-no-files-found: ignore
+          retention-days: 30
