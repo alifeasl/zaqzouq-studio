@@ -10,7 +10,7 @@ mkdir -p "$STUDIO/out" ~/.fonts /tmp/zq-fonts
 # 1) system packages: FluidSynth + FluidR3 GM soundfont (MIT)
 if ! command -v fluidsynth >/dev/null; then
   if sudo -n true 2>/dev/null; then S=sudo; else S=; fi
-  $S apt-get update -qq && $S apt-get install -y -qq fluidsynth fluid-soundfont-gm ffmpeg libcairo2-dev fontconfig >/dev/null
+  $S apt-get update -qq && $S apt-get install -y -qq fluidsynth fluid-soundfont-gm ffmpeg libcairo2-dev pkg-config fontconfig libraqm0 libfribidi0 libharfbuzz0b >/dev/null
 fi
 
 # 2) python libraries
@@ -42,4 +42,4 @@ fc-cache -f >/dev/null
 
 # 4) Zaqzouq Sound Library (CC0 sources on GitHub, sparse clone, ~70 MB) + catalog with licenses
 [ -f "$LIB/catalog.json" ] || python3 "$STUDIO/sound_library.py" "$LIB"
-python3 -c "import cairo, librosa, cv2, mido, pedalboard, pyloudnorm; print('studio ready')"
+python3 -c "import cairo, librosa, cv2, mido, pedalboard, pyloudnorm; from PIL import features; assert features.check(\"raqm\"), \"Pillow has no raqm (Arabic shaping)\"; print(\"studio ready\")"
