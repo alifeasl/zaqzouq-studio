@@ -1,5 +1,5 @@
 // Private Vercel Blob as the control room's durable store. Nothing here is public: media are served by short-lived presigned URLs.
-import { put, get, issueSignedToken, presignUrl } from '@vercel/blob';
+import { put, get, head, issueSignedToken, presignUrl } from '@vercel/blob';
 import crypto from 'node:crypto';
 
 const ACCESS = 'private';
@@ -146,9 +146,12 @@ export async function loadDB(maxAgeMs = 0) {
 // read-modify-write with an etag check, so the worker and the dashboard never overwrite each other's changes
 export async function updateDB(fn) {
   for (let i = 0; i < 6; i++) {
-    await loadDB(0);
-    const etag = memo.etag;
-    const db = structuredClone(memo.db); // each attempt edits its own copy, so a retry never repeats another write's changes
+    // The version tag comes from head() (the form put's ifMatch expects), taken BEFORE the data is read:
+    // if another write lands in between, our tag is older than the data and the conditional write retries.
+    let etag = null;
+    try { etag = (await head(DB)).etag || null; } catch (e) { if (!/not.?found/i.test(String(e && (e.name + e.message)))) throw e; }
+    const base = await loadDB(0);
+    const db = structuredClone(base); // each attempt edits its own copy, so a retry never repeats another write's changes
     const out = await fn(db);
     db.ops = db.ops || {}; const m = new Date().toISOString().slice(0, 7); db.ops[m] = (db.ops[m] || 0) + 1; // our own write counter
     try {
@@ -158,7 +161,7 @@ export async function updateDB(fn) {
       return out;
     } catch (e) {
       memo = null;
-      if (!/precondition|412|etag|match/i.test(String(e && (e.message || e)))) throw e;
+      if (!/precondition|412/i.test(String(e && (e.name + ' ' + e.message)))) throw e;
       await new Promise((r) => setTimeout(r, 150 + Math.random() * 400));
     }
   }

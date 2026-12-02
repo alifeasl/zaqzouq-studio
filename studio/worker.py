@@ -57,19 +57,21 @@ class Link:
                 self._oidc, self._oidc_at = json.loads(resp.read())["value"], time.time()
         return self._oidc
 
-    def call(self, path, body=None, timeout=60):
+    def call(self, path, body=None, timeout=60, retries=3):
         if not self.enabled:
             return None
         req = urllib.request.Request(API + path, data=json.dumps(body).encode() if body is not None else None,
                                      headers={"Authorization": "Bearer " + self.auth(), "Content-Type": "application/json"},
                                      method="POST" if body is not None else "GET")
-        for attempt in range(3):
+        err = None
+        for attempt in range(retries):
             try:
-                with urllib.request.urlopen(req, timeout=timeout) as r:
+                with urllib.request.urlopen(req, timeout=timeout if retries > 1 else min(timeout, 20)) as r:
                     return json.loads(r.read() or b"{}")
             except Exception as e:  # network hiccup: retry, never crash production over the dashboard
                 err = e
-                time.sleep(2 * (attempt + 1))
+                if attempt < retries - 1:
+                    time.sleep(2 * (attempt + 1))
         print("control-room call failed:", path, err, file=sys.stderr)
         return None
 
@@ -97,8 +99,14 @@ class Link:
             return
         self.last = time.time()
         body = dict(self.pending, run=self.run, events=self.buf)
-        if self.call("/api/worker/push", body) is not None:
+        # a failing control room must never slow production: periodic flushes try once, forced ones retry
+        if self.call("/api/worker/push", body, retries=3 if force else 1) is not None:
             self.buf, self.pending = [], {}
+            self.fails = 0
+        else:
+            self.fails = getattr(self, "fails", 0) + 1
+            if len(self.buf) > 2000:
+                self.buf = self.buf[-2000:]
 
     def push(self, now=False, **kw):
         """Queue records for the next flush (lists append, dicts merge)."""
