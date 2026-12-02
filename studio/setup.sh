@@ -10,8 +10,10 @@ mkdir -p "$STUDIO/out" ~/.fonts /tmp/zq-fonts
 echo "[setup] system packages"
 # 1) system packages: FluidSynth + FluidR3 GM soundfont (MIT)
 if ! command -v fluidsynth >/dev/null; then
-  if sudo -n true 2>/dev/null; then S=sudo; else S=; fi
-  timeout 300 $S apt-get -o DPkg::Lock::Timeout=180 update -qq && timeout 600 $S apt-get -o DPkg::Lock::Timeout=180 install -y -qq fluidsynth fluid-soundfont-gm ffmpeg libcairo2-dev pkg-config fontconfig libraqm0 libfribidi0 libharfbuzz0b >/dev/null
+  if sudo -n true 2>/dev/null; then S="sudo env DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a NEEDRESTART_SUSPEND=1"; else S="env NEEDRESTART_MODE=a NEEDRESTART_SUSPEND=1"; fi
+  # the man-db trigger can take many minutes on Ubuntu 24.04 runners; it is not needed here
+  $S rm -f /var/lib/man-db/auto-update 2>/dev/null || true
+  timeout 300 $S apt-get -o DPkg::Lock::Timeout=180 update -qq && timeout 600 $S apt-get -o DPkg::Lock::Timeout=180 install -y -qq --no-install-recommends fluidsynth fluid-soundfont-gm ffmpeg libcairo2-dev pkg-config fontconfig libraqm0 libfribidi0 libharfbuzz0b >/dev/null
 fi
 
 echo "[setup] python libraries"
