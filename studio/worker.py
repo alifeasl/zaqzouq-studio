@@ -262,6 +262,7 @@ def baghdad_today():
 def check():
     """Cheap decision for the scheduler: is there work? Prints run=true|false for GitHub Actions."""
     L = Link("check")
+    L._closed = True  # a check only reads: no state write, no log archive
     p = L.call("/api/worker/pull") or {}
     run = p.get("run") or {}
     reqs = [q for q in p.get("requests", []) if q["action"] in ("start", "resume", "rerender_scene", "recut", "remix", "retry_errors")]
