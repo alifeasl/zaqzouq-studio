@@ -3,7 +3,7 @@
 //  2. writes the daily usage record: GitHub Actions runs and minutes, cache size, private store size, AI (Claude) tasks
 //  3. backs up the control-room database document to a 'backup:YYYY-MM-DD' row and keeps the last 30 days of backups
 //  4. leaves a notification in the control room for anything the owner should know
-import { loadDB, updateDB, nowIso, note, storageUsage, backupDB } from '../../lib/store.js';
+import { loadDB, updateDB, nowIso, note, storageUsage, backupDB, budget, insertRows, sb } from '../../lib/store.js';
 
 const REPO = () => process.env.GH_REPO;
 const baghdad = (d = new Date()) => new Date(d.getTime() + 3 * 3600e3).toISOString().slice(0, 10);
@@ -77,8 +77,9 @@ export default async function handler(req, res) {
     try { out.backup = await backup(today); } catch (e) { out.backup = { error: String(e.message || e) }; }
     u.backup = out.backup;
     rec.usage_done = true;
-    if (u.store && u.store.bytes > 0.8e9) notes.push({ level: 'warn', title: 'المخزن قارب حد الخطة المجانية', body: `${(u.store.bytes / 1e9).toFixed(2)} GB من 1 GB` });
-    if (u.db_writes_month > 60000) notes.push({ level: 'warn', title: 'عمليات الكتابة في المخزن تقترب من الحد المجاني', body: `${u.db_writes_month} كتابة في قاعدة البيانات هذا الشهر ` });
+        try { const b = await budget(0); u.budget = b; if (b.level !== 'ok') notes.push({ level: b.level === 'warn' ? 'warn' : 'bad', title: `الموارد عند مستوى ${({ warn: 'تحذير (70%)', reduce: 'تقليل (85%)', stop: 'إيقاف (90%)' })[b.level] || b.level}`, body: JSON.stringify(b.ratios) }); } catch (e) { u.budget = { error: String(e.message || e) }; }
+    try { u.prune = await sb('/rest/v1/rpc/zq_prune', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }); } catch (e) { u.prune = { error: String(e.message || e).slice(0, 200) }; }
+    try { await insertRows('zq_usage', [{ day: u.day, data: u, updated_at: nowIso() }], 'day'); } catch (e) { /* the document copy below still keeps it */ }
     out.usage = u;
   }
   await updateDB((db) => {

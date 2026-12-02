@@ -3,6 +3,7 @@ state (projects/<slug>/state.json + the control room's projects record) is writt
 from the first unfinished stage, downloading only the inputs that stage needs. Nothing is rendered or uploaded twice:
 each stored file is recorded with its sha256 and skipped when unchanged.
 """
+import glob
 import json
 import os
 import time
@@ -14,8 +15,16 @@ OUTPUTS = {
     "design": [("design_sheet.jpg", "image/jpeg", "sheet", "معاينة التصميم", "image")],
     "animate": [("{s}_picture.mp4", "video/mp4", "original", "الحلقة قبل الصوت", "video")],
     "sound": [("{s}.mp4", "video/mp4", "final", "الحلقة النهائية", "video"),
-              ("premix_audio.mp4", "video/mp4", "before_mix", "الصوت قبل الماستر", "audio"),
-              ("master_audio.mp4", "video/mp4", "after_mix", "الصوت بعد الماستر -14 LUFS", "audio")],
+              ("premix_audio.m4a", "audio/mp4", "before_mix", "الصوت قبل الماستر", "audio"),
+              ("master_audio.m4a", "audio/mp4", "after_mix", "الصوت بعد الماستر -14 LUFS", "audio"),
+              ("sound_map.json", "application/json", "sound_map", "خريطة المؤثرات: توقيت كل مؤثر ومساره وترخيصه", "file"),
+              ("stem_01_Dialogue.m4a", "audio/mp4", "stem", "مسار: الحوار وأصوات زقزوق", "audio"),
+              ("stem_02_Vocals.m4a", "audio/mp4", "stem", "مسار: الغناء", "audio"),
+              ("stem_03_Music.m4a", "audio/mp4", "stem", "مسار: الموسيقى", "audio"),
+              ("stem_04_Foley.m4a", "audio/mp4", "stem", "مسار: الفولي (خطوات وحركة)", "audio"),
+              ("stem_05_CartoonSFX.m4a", "audio/mp4", "stem", "مسار: المؤثرات الكرتونية", "audio"),
+              ("stem_06_Ambience.m4a", "audio/mp4", "stem", "مسار: أجواء البيئة", "audio"),
+              ("stem_07_Transitions.m4a", "audio/mp4", "stem", "مسار: الانتقالات", "audio")],
     "package": [("{s}_thumb.jpg", "image/jpeg", "thumbnail", "الصورة المصغرة", "image"),
                 ("{s}.ar.srt", "text/plain", "subtitle", "ترجمة عربية", "file"),
                 ("{s}.en.srt", "text/plain", "subtitle", "ترجمة إنكليزية", "file"),
@@ -34,7 +43,7 @@ class Paused(Exception):
     pass
 
 
-AUDIO_V = 2  # 2: -1.6 dBTP master ceiling so the AAC file stays under -1 dBTP
+AUDIO_V = 3  # 3: m4a before/after + stems + sound map; 2: 2: -1.6 dBTP master ceiling so the AAC file stays under -1 dBTP
 
 
 class Runner:
@@ -131,6 +140,9 @@ class Runner:
         p = os.path.join(self.wd, name)
         if not os.path.exists(p):
             return
+        if getattr(self.W, "BUDGET_LEVEL", "ok") == "reduce" and o[2] in ("stem", "before_mix"):
+            self.L.event("dev", "stage", f"تخطي رفع {name} لتوفير المساحة (الموارد عند 85%)")
+            return
         digest = self.W.sha256(p)
         prev = self.st["stored"].get(name)
         if prev and prev.get("sha256") == digest:
@@ -218,10 +230,13 @@ class Runner:
                 self.st["sfx_used"] = {sid: dict(count=n, license=r["meta"][sid]["license"], author=r["meta"][sid].get("author"))
                                        for sid, n in r["used"].items()}
                 self.st["cues"] = [dict(t=c["t"], sid=c["sid"], track=c["track"], label=c["label"]) for c in r["cues"]]
-                for wav, out in (("premix.wav", "premix_audio.mp4"), ("master.wav", "master_audio.mp4")):
-                    W.sh(["ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi", "-i", "color=c=0x171e2e:s=64x64:r=10", "-i",
-                          os.path.join(wd, "audio", wav), "-map", "0:v", "-map", "1:a", "-shortest", "-c:v", "libx264", "-preset",
-                          "veryfast", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", os.path.join(wd, out)])
+                # before/after and the separate tracks as AAC audio (small enough for the free store, plays on phones)
+                jobs = [(os.path.join(wd, "audio", "premix.wav"), "premix_audio.m4a", "160k"), (os.path.join(wd, "audio", "master.wav"), "master_audio.m4a", "160k")]
+                for f in sorted(glob.glob(os.path.join(r["stems"], "*.wav"))):
+                    jobs.append((f, "stem_" + os.path.basename(f)[:-4] + ".m4a", "96k"))
+                for src, out, br in jobs:
+                    W.sh(["ffmpeg", "-y", "-loglevel", "error", "-i", src, "-c:a", "aac", "-b:a", br, "-movflags", "+faststart", os.path.join(wd, out)])
+                json.dump(dict(duration=ep.dur, cues=self.st["cues"], sfx=self.st["sfx_used"]), open(os.path.join(wd, "sound_map.json"), "w"), ensure_ascii=False)
                 i, tp = W.loudness(final)
                 self.finish("sound", "الصوت", f"{i:.1f} LUFS / {tp:.1f} dBTP", agent="sound")
 

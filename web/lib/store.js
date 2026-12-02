@@ -6,8 +6,11 @@ import crypto from 'node:crypto';
 const SB = () => (process.env.SUPABASE_URL || '').replace(/\/$/, '');
 const KEY = () => process.env.SUPABASE_SERVICE_KEY || '';
 export const BUCKET = 'zaqzouq';
-function hdr(extra = {}) { return { apikey: KEY(), Authorization: `Bearer ${KEY()}`, ...extra }; }
-async function sb(path, opts = {}) {
+// new-style secret keys (sb_secret_...) go in the apikey header only; legacy service_role JWTs also as Bearer
+function hdr(extra = {}) { const k = KEY(); return k.startsWith('sb_') ? { apikey: k, ...extra } : { apikey: k, Authorization: `Bearer ${k}`, ...extra }; }
+export const configured = () => !!(SB() && KEY());
+export async function sb(path, opts = {}) {
+  if (!configured()) { const e = new Error('store not configured: SUPABASE_URL / SUPABASE_SERVICE_KEY missing'); e.status = 503; throw e; }
   const r = await fetch(SB() + path, { ...opts, headers: hdr(opts.headers || {}) });
   if (!r.ok) {
     const t = await r.text().catch(() => '');
@@ -153,30 +156,50 @@ export async function loadLive() {
   const row = await kvGet(DB, 'run:value->run,control:value->control,requests:value->requests,recent:value->recent,notify:value->notify,watchdog:value->watchdog');
   return row || {};
 }
-export async function updateDB(fn) {
+// optimistic read-modify-write of any key/value row: the PATCH only lands if rev is unchanged, otherwise retry
+export async function updateKey(key, fn, empty = () => ({}), onWrite = null) {
   for (let i = 0; i < 8; i++) {
-    const row = await kvGet(DB);
-    const db = { ...EMPTY(), ...(row ? row.value : {}) };
+    const row = await kvGet(key);
+    const value = { ...empty(), ...(row ? row.value : {}) };
     const rev = row ? Number(row.rev) : null;
-    const day = new Date().toISOString().slice(0, 10), month = day.slice(0, 7);
-    db.ops = db.ops || {};
-    if ((db.ops[day] || 0) >= DAILY_WRITE_CAP) throw new Error('daily write budget reached; writes resume tomorrow');
-    const out = await fn(db);
-    db.ops[month] = (db.ops[month] || 0) + 1; db.ops[day] = (db.ops[day] || 0) + 1;
-    for (const k of Object.keys(db.ops)) if (k.length === 10 && k < new Date(Date.now() - 14 * 864e5).toISOString().slice(0, 10)) delete db.ops[k];
+    const out = await fn(value);
+    if (onWrite) onWrite(value);
     if (rev === null) {
       try {
-        await sb('/rest/v1/zq_kv', { method: 'POST', headers: { 'Content-Type': 'application/json', Prefer: 'return=minimal' }, body: JSON.stringify({ key: DB, value: db, rev: 1 }) });
-        memo = { db, rev: 1, at: Date.now() }; return out;
+        await sb('/rest/v1/zq_kv', { method: 'POST', headers: { 'Content-Type': 'application/json', Prefer: 'return=minimal' }, body: JSON.stringify({ key, value, rev: 1 }) });
+        return { out, value, rev: 1 };
       } catch (e) { if (e.status !== 409) throw e; }
     } else {
-      const upd = await sb(`/rest/v1/zq_kv?key=eq.${DB}&rev=eq.${rev}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json', Prefer: 'return=representation' },
-        body: JSON.stringify({ value: db, rev: rev + 1, updated_at: new Date().toISOString() }) });
-      if (Array.isArray(upd) && upd.length === 1) { memo = { db, rev: rev + 1, at: Date.now() }; return out; }
+      const upd = await sb(`/rest/v1/zq_kv?key=eq.${encodeURIComponent(key)}&rev=eq.${rev}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json', Prefer: 'return=representation' },
+        body: JSON.stringify({ value, rev: rev + 1, updated_at: new Date().toISOString() }) });
+      if (Array.isArray(upd) && upd.length === 1) return { out, value, rev: rev + 1 };
     }
-    await new Promise((r) => setTimeout(r, 100 + Math.random() * 300 * (i + 1)));
+    await new Promise((r) => setTimeout(r, Math.min(3000, 100 * 2 ** i) * (0.5 + Math.random())));  // exponential backoff with jitter
   }
   throw new Error('database busy, try again');
+}
+export async function updateDB(fn) {
+  const day = new Date().toISOString().slice(0, 10), month = day.slice(0, 7);
+  const r = await updateKey(DB, async (db) => {
+    db.ops = db.ops || {};
+    if ((db.ops[day] || 0) >= DAILY_WRITE_CAP) throw new Error('daily write budget reached; writes resume tomorrow');
+    return fn(db);
+  }, EMPTY, (db) => {
+    db.ops[month] = (db.ops[month] || 0) + 1; db.ops[day] = (db.ops[day] || 0) + 1;
+    for (const k of Object.keys(db.ops)) if (k.length === 10 && k < new Date(Date.now() - 14 * 864e5).toISOString().slice(0, 10)) delete db.ops[k];
+  });
+  memo = { db: r.value, rev: r.rev, at: Date.now() };
+  return r.out;
+}
+// a task accepted by a worker that died (no heartbeat for 45 min) goes back to pending, so it is resumed, not lost
+export function requeueStuck(db, now = Date.now()) {
+  const hb = db.run && db.run.heartbeat_at ? Date.parse(db.run.heartbeat_at) : 0;
+  const workerAlive = db.run && db.run.status === 'running' && now - hb < 45 * 60e3;
+  let n = 0;
+  if (!workerAlive) for (const q of db.requests || []) {
+    if (q.status === 'accepted' && now - Date.parse(q.updated_at || q.at) > 45 * 60e3) { q.status = 'pending'; q.result = 'أُعيد للقائمة بعد توقف المحرك'; q.requeued = (q.requeued || 0) + 1; n++; }
+  }
+  return n;
 }
 export function note(db, n) {
   db.notify.unshift({ id: crypto.randomUUID(), at: nowIso(), level: n.level || 'info', title: String(n.title || '').slice(0, 200),
@@ -190,4 +213,31 @@ export async function backupDB(day) {
   const cutoff = new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10);
   await sb(`/rest/v1/zq_kv?key=like.backup:*&key=lt.backup:${cutoff}`, { method: 'DELETE', headers: { Prefer: 'return=minimal' } });
   return { key: `backup:${day}` };
+}
+
+// ---------- central tables (queryable history next to the live document) ----------
+export async function insertRows(table, rows, onConflict) {
+  if (!rows || !rows.length) return;
+  await sb(`/rest/v1/${table}${onConflict ? `?on_conflict=${onConflict}` : ''}`, { method: 'POST',
+    headers: { 'Content-Type': 'application/json', Prefer: `${onConflict ? 'resolution=merge-duplicates,' : ''}return=minimal` }, body: JSON.stringify(rows) });
+}
+export async function patchRows(table, filter, patch) {
+  await sb(`/rest/v1/${table}?${filter}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json', Prefer: 'return=minimal' }, body: JSON.stringify(patch) });
+}
+
+// ---------- resource budget: 70% warn, 85% reduce optional work, 90% stop work that consumes quota ----------
+export const LIMITS = { storage_bytes: 1e9, db_bytes: 500e6, daily_writes: DAILY_WRITE_CAP, gh_cache_bytes: 10e9 };
+let budgetMemo = null;
+export async function budget(maxAgeMs = 10 * 60e3) {
+  if (budgetMemo && Date.now() - budgetMemo.at < maxAgeMs) return budgetMemo.v;
+  const u = await storageUsage();
+  const db = await loadDB(60e3);
+  const day = new Date().toISOString().slice(0, 10);
+  const ratios = { storage: u.bytes / LIMITS.storage_bytes, database: (u.db_bytes || 0) / LIMITS.db_bytes, writes_today: ((db.ops || {})[day] || 0) / LIMITS.daily_writes };
+  const worst = Math.max(...Object.values(ratios));
+  const level = worst >= 0.9 ? 'stop' : worst >= 0.85 ? 'reduce' : worst >= 0.7 ? 'warn' : 'ok';
+  const v = { level, ratios: Object.fromEntries(Object.entries(ratios).map(([k, x]) => [k, Math.round(x * 1000) / 10])), usage: u,
+    note: 'egress (5 GB/month on the free plan) is not readable without a Supabase management token; check it in the Supabase dashboard' };
+  budgetMemo = { v, at: Date.now() };
+  return v;
 }

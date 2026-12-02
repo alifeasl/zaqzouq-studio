@@ -1,4 +1,4 @@
-import { loadDB, loadLive, signedGet, signMany } from './store.js';
+import { loadDB, loadLive, signedGet, signMany, budget } from './store.js';
 // Everything the page shows comes from the one database document; media get short-lived signed URLs (one batch request).
 export function liveFrom(db) {
   return { run: db.run || null, control: db.control || {}, requests: (db.requests || []).slice(-40).reverse(), logs: (db.recent || []).slice(-400),
@@ -17,5 +17,6 @@ export async function fullState() {
   const urls = await signMany([...new Set([...(db.media || []).map((m) => m.pathname), ...sfx.map((s) => s.pathname)].filter(Boolean))], 6).catch(() => ({}));
   const media = (db.media || []).map((m) => ({ ...m, url: m.pathname ? urls[m.pathname] || null : m.url }));
   sfx.forEach((s) => { s.url = s.pathname ? urls[s.pathname] || null : null; });
-  return { ...live, media, projects: db.projects || {}, catalog, usage: (db.usage || []).slice(0, 30), ops: db.ops || {}, ai: (db.ai || []).slice(-30).reverse() };
+  let b = null; try { b = await budget(); } catch (e) { b = { level: 'unknown' }; }
+  return { ...live, budget: b, media, projects: db.projects || {}, catalog, usage: (db.usage || []).slice(0, 30), ops: db.ops || {}, ai: (db.ai || []).slice(-30).reverse() };
 }

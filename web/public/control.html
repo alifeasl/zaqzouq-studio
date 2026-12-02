@@ -138,6 +138,7 @@ td{padding:6px;border-bottom:1px solid var(--line);vertical-align:middle}
       <div><span class="sm mut">الأداة / البرنامج</span><b id="nTool">—</b></div>
       <div><span class="sm mut">زمن التشغيل</span><b id="nElapsed">—</b></div>
       <div><span class="sm mut">آخر اتصال للمحرك</span><b id="nBeat">—</b></div>
+      <div><span class="sm mut">الموارد المجانية</span><b id="nBudget">—</b></div>
     </div>
     <p class="sm" id="nTask"></p>
     <div id="progBox" hidden>
@@ -160,15 +161,22 @@ td{padding:6px;border-bottom:1px solid var(--line);vertical-align:middle}
       <button class="btn pri" data-act="start">تشغيل النظام</button>
       <button class="btn" data-act="pause">إيقاف مؤقت</button>
       <button class="btn" data-act="resume">استئناف العمل</button>
+      <button class="btn" data-act="new_project">بدء مشروع جديد</button>
       <button class="btn" data-act="rerender_scene">إعادة إنتاج مشهد</button>
+      <button class="btn" data-act="reanimate">إعادة التحريك</button>
+      <button class="btn" data-act="rerender">إعادة الرندر</button>
       <button class="btn" data-act="recut">إعادة المونتاج</button>
       <button class="btn" data-act="remix">إعادة المكساج</button>
       <button class="btn" data-act="retry_errors">إعادة معالجة الأخطاء</button>
+      <button class="btn" data-act="reschedule">تعديل موعد النشر</button>
+      <button class="btn" data-act="backup_now">إنشاء نسخة احتياطية</button>
+      <button class="btn" id="selftestBtn" type="button">اختبار النظام الذاتي</button>
       <button class="btn danger" data-act="publish_hold" id="holdBtn">إيقاف النشر التلقائي</button>
     </div>
     <div class="row" style="margin-top:10px">
       <label class="sm mut" for="tgtScene">المشهد:</label><select id="tgtScene"></select>
       <label class="sm mut" for="tgtProj">المشروع:</label><select id="tgtProj"></select>
+      <label class="sm mut" for="reqWhen">موعد النشر:</label><input type="datetime-local" id="reqWhen" style="background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:6px 8px;min-height:40px">
       <input type="text" id="reqNote" placeholder="ملاحظة للنظام (اختياري)" style="flex:1;min-width:160px">
     </div>
     <p class="note" id="ctrlNote"></p>
@@ -297,7 +305,7 @@ td{padding:6px;border-bottom:1px solid var(--line);vertical-align:middle}
   const tfmt = (iso) => { if (!iso) return '—'; if (/^\d{4}-\d{2}-\d{2}$/.test(iso)) return iso; const d = new Date(iso); if (isNaN(d)) return String(iso); return d.toLocaleString('ar-IQ', {hour:'2-digit', minute:'2-digit', second: '2-digit', day:'numeric', month:'short'}); };
   const ago = (iso) => { const d = new Date(iso); if (isNaN(d)) return ''; const s = Math.round((Date.now() - d) / 1000); if (s < 60) return `منذ ${s} ث`; if (s < 3600) return `منذ ${Math.round(s/60)} د`; if (s < 86400) return `منذ ${Math.round(s/3600)} س`; return `منذ ${Math.round(s/86400)} يوم`; };
   const STATUS = {running:'يعمل', paused:'متوقف مؤقتاً', idle:'خامل — بانتظار التشغيل المجدول', done:'اكتمل', failed:'فشل'};
-  const ACT = {start:'تشغيل النظام', pause:'إيقاف مؤقت', resume:'استئناف', rerender_scene:'إعادة إنتاج مشهد', recut:'إعادة المونتاج', remix:'إعادة المكساج', retry_errors:'إعادة معالجة الأخطاء', publish_hold:'إيقاف النشر التلقائي', publish_release:'السماح بالنشر بعد الموافقة'};
+  const ACT = {new_project:'بدء مشروع جديد', reanimate:'إعادة التحريك', rerender:'إعادة الرندر', reschedule:'تعديل موعد النشر', backup_now:'إنشاء نسخة احتياطية', start:'تشغيل النظام', pause:'إيقاف مؤقت', resume:'استئناف', rerender_scene:'إعادة إنتاج مشهد', recut:'إعادة المونتاج', remix:'إعادة المكساج', retry_errors:'إعادة معالجة الأخطاء', publish_hold:'إيقاف النشر التلقائي', publish_release:'السماح بالنشر بعد الموافقة'};
   const RSTAT = {pending:'بانتظار التنفيذ', accepted:'قيد التنفيذ', done:'نُفّذ', rejected:'رُفض'};
   const toast = (m) => { const t = el('div', 'toast', m); document.body.appendChild(t); setTimeout(() => t.remove(), 3500); };
 
@@ -398,6 +406,11 @@ td{padding:6px;border-bottom:1px solid var(--line);vertical-align:middle}
     if (a.db_writes) $('wdNote').textContent += ` · كتابات قاعدة البيانات هذا الشهر: ${fmt(a.db_writes[m] || 0)}`;
   }
 
+  $('selftestBtn').addEventListener('click', async () => {
+    toast('يجري الاختبار الذاتي على المخزن الحقيقي…');
+    try { const r = await api('/api/selftest'); toast(r.ok ? 'الاختبار الذاتي: كل الفحوص نجحت' : 'فشل: ' + r.checks.filter((c) => !c.ok).map((c) => c.name + ' — ' + c.detail).join(' | ')); loadAll().catch(() => {}); }
+    catch (e) { if (String(e.message) !== 'login') toast('تعذّر الاختبار: ' + e.message); }
+  });
   function setConn(kind, txt) { $('connDot').className = 'dot ' + kind; $('connTxt').textContent = txt; }
 
   // ---------- renderers ----------
@@ -626,8 +639,10 @@ td{padding:6px;border-bottom:1px solid var(--line);vertical-align:middle}
     try {
       const scene = $('tgtScene').value, project = $('tgtProj').value, note = $('reqNote').value.trim().slice(0, 300);
       if (action === 'rerender_scene' && !scene) { toast('اختر المشهد أولاً.'); return; }
+      if (['reanimate', 'rerender', 'recut', 'remix', 'retry_errors', 'reschedule'].includes(action) && !project) { toast('اختر الحلقة أولاً.'); return; }
+      const whenV = $('reqWhen').value; if (action === 'reschedule' && !whenV) { toast('اختر موعد النشر أولاً.'); return; }
       if (action === 'publish_hold' && state.control && state.control.publish_hold) action = 'publish_release';
-      const r = await api('/api/request', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action, project, scene, note }) });
+      const r = await api('/api/request', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action, project, scene, note, when: whenV ? new Date(whenV).toISOString() : null }) });
       $('reqNote').value = '';
       toast(`سُجّل الطلب: ${ACT[action]}` + (r.dispatched ? ' — أُوقظ المحرك الآن' : r.dispatched === false ? ' — تعذّر إيقاظ المحرك فوراً، سيلتقطه في دورته القادمة' : ' — سيلتقطه المحرك في دورته القادمة'));
       loadAll().catch(() => {});
@@ -646,6 +661,7 @@ td{padding:6px;border-bottom:1px solid var(--line);vertical-align:middle}
   function applyLive(s) {
     state.run = s.run; state.control = s.control || {}; state.requests = s.requests || []; state.logs = s.logs || [];
     state.notes = s.notifications || []; renderNotes();
+    if (s.budget) { const B = { ok: 'سليمة', warn: 'تحذير ≥70%', reduce: 'تقليل ≥85%', stop: 'إيقاف ≥90%', unknown: 'غير معروفة' }; const r = s.budget.ratios || {}; $('nBudget').textContent = `${B[s.budget.level] || s.budget.level} — تخزين ${r.storage ?? '—'}% · قاعدة ${r.database ?? '—'}% · كتابات اليوم ${r.writes_today ?? '—'}%`; $('nBudget').style.color = s.budget.level === 'ok' ? '' : s.budget.level === 'warn' ? 'var(--warn)' : 'var(--bad)'; }
     renderRun(); renderControl(); renderRequests(); renderLog(); renderAgents();
   }
   async function loadAll() {

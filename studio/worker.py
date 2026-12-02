@@ -11,6 +11,7 @@ import datetime as dt
 import glob
 import hashlib
 import json
+import random
 import os
 import re
 import subprocess
@@ -60,6 +61,9 @@ class Link:
     def call(self, path, body=None, timeout=60, retries=3):
         if not self.enabled:
             return None
+        # circuit breaker: after 5 failures in a row, stop calling for 2 minutes (no hammering a sick service)
+        if getattr(self, "cb_open_until", 0) > time.time():
+            return None
         req = urllib.request.Request(API + path, data=json.dumps(body).encode() if body is not None else None,
                                      headers={"Authorization": "Bearer " + self.auth(), "Content-Type": "application/json"},
                                      method="POST" if body is not None else "GET")
@@ -67,12 +71,17 @@ class Link:
         for attempt in range(retries):
             try:
                 with urllib.request.urlopen(req, timeout=timeout if retries > 1 else min(timeout, 20)) as r:
+                    self.cb_fails = 0
                     return json.loads(r.read() or b"{}")
             except Exception as e:  # network hiccup: retry, never crash production over the dashboard
                 err = e
                 if attempt < retries - 1:
-                    time.sleep(2 * (attempt + 1))
+                    time.sleep(min(30, 2 ** (attempt + 1)) + random.random())  # exponential backoff with jitter
         print("control-room call failed:", path, err, file=sys.stderr)
+        self.cb_fails = getattr(self, "cb_fails", 0) + 1
+        if self.cb_fails >= 5:
+            self.cb_open_until, self.cb_fails = time.time() + 120, 0
+            print("control-room circuit open for 120 s", file=sys.stderr)
         return None
 
     def event(self, agent, kind, msg, tool=None, detail=None, stage=None):
@@ -271,9 +280,12 @@ def spec_by_slug(slug):
     return None, None
 
 
-RESET = dict(recut=["animate", "sound", "package", "short1", "short2", "qc", "store"],
-             rerender_scene=["animate", "sound", "package", "short1", "short2", "qc", "store"],
+BUDGET_LEVEL = "ok"
+FROM_ANIMATE = ["animate", "sound", "package", "short1", "short2", "qc", "store"]
+RESET = dict(rerender_scene=FROM_ANIMATE, reanimate=FROM_ANIMATE, rerender=FROM_ANIMATE,
+             recut=["sound", "package", "short1", "short2", "qc", "store"],      # re-edit: new mux/edit on the kept picture
              remix=["sound", "short1", "short2", "qc", "store"], retry_errors=["qc", "store"])
+WORK_ACTIONS = ("start", "resume", "new_project", "rerender_scene", "reanimate", "rerender", "recut", "remix", "retry_errors")
 
 
 def baghdad_today():
@@ -292,7 +304,14 @@ def check():
                 f.write("run=false\nreason=control-room-unreachable\n")
         return 0
     run = p.get("run") or {}
-    reqs = [q for q in p.get("requests", []) if q["action"] in ("start", "resume", "rerender_scene", "recut", "remix", "retry_errors")]
+    reqs = [q for q in p.get("requests", []) if q["action"] in WORK_ACTIONS]
+    bud = p.get("budget") or {}
+    if bud.get("level") == "stop":  # 90% of a free-plan limit: no work that would consume more
+        print(f"run=false\nreason=budget-stop {bud.get('ratios')}")
+        if os.environ.get("GITHUB_OUTPUT"):
+            with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+                f.write("run=false\nreason=budget-stop\n")
+        return 0
     hb = run.get("heartbeat_at")
     stale = (not hb) or (dt.datetime.now(dt.timezone.utc) - dt.datetime.fromisoformat(hb.replace("Z", "+00:00"))).total_seconds() > 1800
     busy = run.get("status") == "running" and not stale
@@ -349,8 +368,19 @@ def learn_from_youtube(L, YT):
 def main():
     run_id = dt.datetime.now(dt.timezone.utc).strftime("%Y%m%d-%H%M%S")
     L = Link(run_id)
-    pulled = L.call("/api/worker/pull") or {}
+    pulled = L.call("/api/worker/pull") if L.enabled else {}
+    if pulled is None:
+        print("control room unreachable: not producing (work would be lost)", file=sys.stderr)
+        return 1
     control = pulled.get("control", {})
+    global BUDGET_LEVEL
+    BUDGET_LEVEL = (pulled.get("budget") or {}).get("level", "ok")
+    if BUDGET_LEVEL == "stop":
+        L.event("dev", "error", "الموارد المجانية بلغت 90%: لا إنتاج جديد حتى تنخفض", detail=json.dumps((pulled.get("budget") or {}).get("ratios")))
+        L.push(notify=[dict(level="bad", title="الإنتاج متوقف لحماية الحصة المجانية", body="بلغ أحد الموارد 90% من الحد")], now=True)
+        return 0
+    if BUDGET_LEVEL in ("warn", "reduce"):
+        L.event("dev", "stage", f"تنبيه الموارد ({BUDGET_LEVEL}): " + json.dumps((pulled.get("budget") or {}).get("ratios")))
     reqs = pulled.get("requests", [])
     done_slugs = set(pulled.get("done_slugs", []))
     L.state(status="running", agent=AGENTS["exec"], stage="بدء التشغيل", tool="worker.py", task="استلام الطلبات", progress=None,
@@ -373,7 +403,7 @@ def main():
         L.state(status="paused", stage=None, agent=None, tool=None, task="متوقف مؤقتاً من لوحة التحكم", force=True)
         L.push(requests=[dict(id=h["id"], status="done", result="النظام متوقف مؤقتاً") for h in handled])
         return 0
-    act = next((q for q in reqs if q["action"] in ("rerender_scene", "recut", "remix", "retry_errors") and q.get("project")), None)
+    act = next((q for q in reqs if q["action"] in RESET and q.get("project")), None)
     reset = ()
     if act and spec_by_slug(act["project"])[1]:
         spec_path, spec = spec_by_slug(act["project"])
