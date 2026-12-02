@@ -1,6 +1,6 @@
 name: produce
 # The Zaqzouq production engine. Runs without Claude and without any open chat.
-# - every 10 minutes: a short check; production starts only when the control room has a request,
+# - twice an hour: a short check; production starts only when the control room has a request,
 #   the daily episode is due (after 01:00 Baghdad), or a failed run needs a retry.
 # - on demand: the control room's "تشغيل النظام" button wakes it through workflow_dispatch (when a dispatch token is set).
 on:
@@ -8,7 +8,7 @@ on:
     branches: [main]
     paths: ["studio/**", ".github/workflows/produce.yml"]
   schedule:
-    - cron: "*/10 * * * *"
+    - cron: "7,37 * * * *"   # twice an hour, off the busy top of the hour
   workflow_dispatch:
     inputs:
       reason: { description: "why", required: false, default: "manual" }

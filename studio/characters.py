@@ -277,8 +277,8 @@ def draw_zaqzouq(ctx, x, y, scale, pose, t=0.0):
     ctx.translate(x, y)
     shadow(ctx, 0, 2, 50 * scale * (1 + p["flat"] * 0.5), 0.16)
     ctx.scale(scale * p["facing"], scale)
-    # feet follow the body when it leaves the ground
-    for s in (-1, 1):
+    # feet follow the body when it leaves the ground; while he ducks below the ground line (bob < -20) they hide with him
+    for s in ((-1, 1) if p["bob"] > -20 else ()):
         fx = s * 18 + (p["feet"] * s * 6)
         ctx.save()
         ctx.translate(fx, -4 - max(0.0, p["bob"]))

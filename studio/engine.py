@@ -195,8 +195,8 @@ class Episode:
             b = dict(b)
             b["dur"] = float(b.get("dur") or self._default_dur(b))
             b["t0"], b["t1"], b["i"] = t, t + b["dur"], i
-            if b["type"] == "intro_pop":
-                present.add("zaq")
+            if b["type"] in ("intro_pop", "peekaboo") or (i == 0 and b["type"] != "enter"):
+                present.add("zaq")  # Zaqzouq is the host: an opening hook that is not an entrance brings him on
             b["present_before"] = set(present)
             if b["type"] == "enter":
                 present.add(b["who"])
@@ -269,9 +269,10 @@ class Episode:
         elif typ == "lesson":
             self.cue("CartoonSFX", t0 + 0.3, "shimmer_medium", -6, 0, "lesson card")
         elif typ == "peekaboo":
-            self.cue("Foley", t0 + 0.4, "step_grass", -9)
-            self.cue("CartoonSFX", t0 + 3.2, "pop_large", -5, 0, "peekaboo!")
-            self.cue("Dialogue", t0 + 3.35, "chirps_laugh", -3)
+            f = min(1.0, d / 7.0)  # same scaling as the animation
+            self.cue("Foley", t0 + 0.4 * f, "step_grass", -9)
+            self.cue("CartoonSFX", t0 + 3.2 * f, "pop_large", -5, 0, "peekaboo!")
+            self.cue("Dialogue", t0 + 3.35 * f, "chirps_laugh", -3)
         elif typ == "goodbye":
             self.cue("CartoonSFX", t0 + 0.8, "shimmer_medium", -6)
             self.cue("Dialogue", t0 + 1.0, "chirps_happy", -3)
@@ -476,6 +477,9 @@ class Episode:
                          arm_l=1.0 + 0.3 * math.sin(t * 9) * (u > 3.5), arm_r=1.0 - 0.3 * math.sin(t * 9) * (u > 3.5))
 
     def _a_peekaboo(self, b, u, d, t, A, props, fx):
+        # the gag is timed for 7 s; a shorter beat (a 3.4 s hook) plays the same hide-and-pop faster
+        if d < 7.0:
+            u, d = u * 7.0 / d, 7.0
         z = A["zaq"]
         if u < 1.2:
             z[0] = lerp(SLOT["zaq"], 1150, ease_in_out(seg(u, 0.2, 1.2)))
@@ -485,7 +489,7 @@ class Episode:
         else:
             z[0] = 1150
             k = ease_out_back(seg(u, 3.2, 3.6), 2.0)
-            z[1].update(bob=-200 * (1 - k), mood="laugh" if u > 3.6 else "surprised", beak_open=0.6, wing_l=1.3, wing_r=1.3)
+            z[1].update(bob=-200 * (1 - k) + 75 * min(k, 1.0) * (1 - seg(u, 4.3, 4.8)), mood="laugh" if u > 3.6 else "surprised", beak_open=0.6, wing_l=1.3, wing_r=1.3)
         if 4.8 <= u:
             z[0] = lerp(1150, SLOT["zaq"], ease_in_out(seg(u, 4.8, d - 0.2)))
             z[1].update(mood="happy")
@@ -556,7 +560,14 @@ class Episode:
                 draw_kid(ctx, who, A[who][0], GY, 1.15, A[who][1], t)
         bush_fx = [f for f in fx if f[0] == "bush"]
         if "zaq" in A:
+            ducking = A["zaq"][1].get("bob", 0) < 0
+            if ducking:  # hiding behind the bush: nothing of him shows below the ground line
+                ctx.save()
+                ctx.rectangle(-4000, -4000, 12000, 4000 + GY + 8)
+                ctx.clip()
             draw_zaqzouq(ctx, A["zaq"][0], GY + 6, 1.15, A["zaq"][1], t)
+            if ducking:
+                ctx.restore()
         for f in bush_fx:
             from scenes import _bush
             _bush(ctx, f[1], f[2], 1.25, "#4FAE45")
