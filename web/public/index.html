@@ -86,6 +86,8 @@ td{padding:6px;border-bottom:1px solid var(--line);vertical-align:middle}
 .state-published{color:var(--ok)}.state-blocked{color:var(--bad)}.state-ready,.state-scheduled{color:var(--warn)}
 .note{font-size:12px;color:var(--mut);margin:8px 0 0}
 .toast{position:fixed;bottom:16px;inset-inline-start:16px;background:var(--panel2);border:1px solid var(--line);padding:10px 14px;border-radius:10px;z-index:9}
+#login{position:fixed;inset:0;z-index:20;background:var(--bg);display:grid;place-items:center;padding:16px}
+#login[hidden]{display:none}
 .snap{width:100%;border-radius:10px;background:var(--panel2);min-height:120px;object-fit:contain;max-height:360px}
 </style>
 </head>
@@ -224,7 +226,7 @@ td{padding:6px;border-bottom:1px solid var(--line);vertical-align:middle}
   <div class="card c12"><h2>الأدوات والبرامج</h2><div class="wrap"><table><thead><tr><th>الأداة</th><th>المجال</th><th>الحالة</th><th>نتيجة الاختبار</th><th>الترخيص</th></tr></thead><tbody id="toolBody"></tbody></table></div></div>
 </section>
 </main>
-<div id="login" hidden style="position:fixed;inset:0;z-index:20;background:var(--bg);display:grid;place-items:center;padding:16px">
+<div id="login" hidden>
   <form id="loginForm" class="card" style="width:min(380px,100%)">
     <h2><span class="chick"></span> غرفة تحكم زقزوق</h2>
     <label class="sm mut" for="pw">كلمة المرور</label>
