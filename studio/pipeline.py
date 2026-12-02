@@ -103,8 +103,10 @@ class Runner:
                 self.L.event("dev", "error", "تعذّر حفظ حالة المراحل في المخزن", detail=str(e)[:300])
             self.L.push(projects={self.slug: dict(id=self.slug, title_ar=self.spec["title_ar"], title_en=self.spec["title_en"],
                                                   spec=self.st["spec"], stages=self.st["stages"], started_at=self.st["started_at"],
-                                                  qc=self.st.get("qc"), creative=self.st.get("creative_summary"),
+                                                  qc=self.st.get("qc"), creative=self.st.get("creative_summary"), scenes=self.st.get("scenes"),
+                                                  qc_detail=self.st.get("qc_detail"),
                                                   youtube_id=self.st.get("youtube_id"), updated_at=self.W.now())})
+            self.L.flush(force=True)  # stage boundary: one database write carries state, events, media and the project record
 
     def begin(self, key, agent, label, tool):
         pulled = self.L.call("/api/worker/pull") if self.L.enabled else None
@@ -175,6 +177,8 @@ class Runner:
             ep = E.Episode(spec, wd)
             L.event("writer", "file", f"سيناريو «{spec['title_ar']}»: {len(ep.beats)} مشهداً، {ep.dur:.1f} ث، {len(ep.captions)} ترجمة",
                     detail=spec.get("lesson_ar"))
+            self.st["scenes"] = [dict(i=b["i"], type=b["type"], t0=round(b["t0"], 2), t1=round(b["t1"], 2),
+                                      caption=b.get("caption_ar") or "") for b in ep.beats]
             self.finish("script", "السيناريو", f"{ep.dur:.1f} ث", agent="writer")
 
             if not self.done("design"):
@@ -270,7 +274,10 @@ class Runner:
                     L.event("qc", "qc" if c["ok"] else ("error" if c["gate"] else "stage"),
                             f"إبداعي: {c['name']} — {'ناجح' if c['ok'] else ('فشل' if c['gate'] else 'ملاحظة')}", detail=c["detail"])
                 self.st["qc"] = {k: v["ok"] for k, v in results.items()}
-                self.st["creative_summary"] = dict(ok=cr["ok"], score=cr["score"], notes=cr["notes"])
+                self.st["creative_summary"] = dict(ok=cr["ok"], score=cr["score"], notes=cr["notes"], at=W.now(),
+                                                   checks=[dict(name=c["name"], ok=c["ok"], gate=c["gate"], detail=c["detail"]) for c in cr["checks"]])
+                self.st["qc_detail"] = {k: {x: v.get(x) for x in ("ok", "duration", "lufs", "true_peak_dbtp", "black_segments", "frozen_segments")}
+                                        for k, v in results.items()}
                 if not (ok_all and cr["ok"]):
                     self.st["stages"]["qc"] = "failed"
                     if any(not r.get("loudness_ok", True) for r in results.values()):
@@ -279,6 +286,8 @@ class Runner:
                         self.store(o)
                     self.save()
                     L.event("qc", "error", "لم تجتز الحلقة الفحص؛ لن تُنشر. المشكلة مسجلة لمهمة التحسين القادمة")
+                    L.push(notify=[dict(level="bad", title=f"«{spec['title_ar']}» لم تجتز الفحص",
+                                        body="; ".join(cr["notes"][:3]) or "فشل فحص تقني (الصوت أو الصورة)", slug=slug)])
                     L.push(ai_tasks=[dict(id=f"fix-{slug}-{W.now()}", kind="fix_episode", slug=slug, created_at=W.now(),
                                           status="pending", notes=cr["notes"])])
                     return "qc_failed"

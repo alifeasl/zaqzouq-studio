@@ -21,10 +21,15 @@ export async function writeJSON(pathname, data) {
     contentType: 'application/json', cacheControlMaxAge: 0 });
 }
 
+// One store-wide read token, cached per instance; every media URL is then presigned locally (no API call per file).
+let readTok = null, readTokUntil = 0;
 export async function signedGet(pathname, hours = 6) {
-  const validUntil = Date.now() + hours * 3600e3;
-  const tok = await issueSignedToken({ pathname, operations: ['get', 'head'], validUntil });
-  const { presignedUrl } = await presignUrl(tok, { operation: 'get', pathname, validUntil, access: ACCESS });
+  const need = Date.now() + hours * 3600e3;
+  if (!readTok || readTokUntil < need + 600e3) {
+    readTokUntil = Date.now() + 12 * 3600e3;
+    readTok = await issueSignedToken({ operations: ['get', 'head'], validUntil: readTokUntil });
+  }
+  const { presignedUrl } = await presignUrl(readTok, { operation: 'get', pathname, validUntil: need, access: ACCESS });
   return presignedUrl;
 }
 
@@ -103,6 +108,64 @@ export const nowIso = () => new Date().toISOString().replace(/\.\d+Z$/, 'Z');
 export const P = {
   run: 'state/run.json', control: 'state/control.json', requests: 'state/requests.json', media: 'state/media.json',
   projects: 'state/projects.json', logs: (d) => `state/logs/${d}.json`, catalog: (n) => `state/catalog/${n}.json`,
-  done: 'state/done.json', ai: 'state/ai_tasks.json',
+  done: 'state/done.json', ai: 'state/ai_tasks.json', notify: 'state/notifications.json', usage: 'state/usage.json',
+  watchdog: 'state/watchdog.json',
 };
-export const CATALOGS = ['agents', 'targets', 'sfx', 'videos', 'channel', 'traffic', 'files', 'tools'];
+export const CATALOGS = ['agents', 'targets', 'sfx', 'videos', 'channel', 'traffic', 'files', 'tools', 'performance'];
+
+// ---------- the control-room database: ONE private JSON document ----------
+// Vercel Blob's free tier counts every put/list as an "advanced operation" (2,000 a month) and every uncached read
+// as a "simple operation" (10,000 a month). Keeping all small state in one document makes each update one write
+// and each dashboard refresh one read. Media files stay as separate blobs.
+export const DB = 'state/db.json';
+const EMPTY = () => ({ v: 1, run: {}, control: {}, requests: [], media: [], projects: {}, done: [], ai: [], notify: [], recent: [],
+  catalog: {}, seeded: null, watchdog: { days: {} }, usage: [], ops: {} });
+let memo = null; // { db, etag, at }
+async function migrate() {
+  // first use: fold the older one-file-per-thing layout into the document (reads only, once)
+  const db = EMPTY();
+  const day = new Date().toISOString().slice(0, 10);
+  const [run, control, req, media, projects, done, ai, notes, seeded, log, ...cats] = await Promise.all([
+    readJSON(P.run, {}), readJSON(P.control, {}), readJSON(P.requests, { items: [] }), readJSON(P.media, { items: [] }),
+    readJSON(P.projects, {}), readJSON(P.done, { slugs: [] }), readJSON(P.ai, { items: [] }), readJSON(P.notify, { items: [] }),
+    readJSON('state/seeded.json', null), readJSON(P.logs(day), { items: [] }), ...CATALOGS.map((c) => readJSON(P.catalog(c), null))]);
+  Object.assign(db, { run, control, requests: req.items, media: media.items, projects, done: done.slugs, ai: ai.items, notify: notes.items,
+    seeded: seeded ? seeded.at || true : null, recent: log.items.slice(-300) });
+  CATALOGS.forEach((c, i) => { if (cats[i]) db.catalog[c] = cats[i]; });
+  return db;
+}
+export async function loadDB(maxAgeMs = 0) {
+  if (memo && Date.now() - memo.at < maxAgeMs) return memo.db;
+  const r = await get(DB, { access: ACCESS, useCache: false, ...(memo ? { ifNoneMatch: memo.etag } : {}) });
+  if (r && r.statusCode === 304 && memo) { memo.at = Date.now(); return memo.db; }
+  if (!r) { const db = await migrate(); memo = { db, etag: null, at: Date.now() }; return db; }
+  const db = { ...EMPTY(), ...JSON.parse(await new Response(r.stream).text()) };
+  memo = { db, etag: r.blob.etag, at: Date.now() };
+  return db;
+}
+// read-modify-write with an etag check, so the worker and the dashboard never overwrite each other's changes
+export async function updateDB(fn) {
+  for (let i = 0; i < 5; i++) {
+    const db = await loadDB(0);
+    const etag = memo.etag;
+    const out = await fn(db);
+    db.ops = db.ops || {}; const m = new Date().toISOString().slice(0, 7); db.ops[m] = (db.ops[m] || 0) + 1; // our own write counter
+    try {
+      const r = await put(DB, JSON.stringify(db), { access: ACCESS, addRandomSuffix: false, allowOverwrite: true,
+        contentType: 'application/json', cacheControlMaxAge: 0, ...(etag ? { ifMatch: etag } : {}) });
+      memo = { db, etag: r.etag, at: Date.now() };
+      return out;
+    } catch (e) {
+      memo = null;
+      if (!/precondition|412|etag|match/i.test(String(e && (e.message || e)))) throw e;
+      await new Promise((r) => setTimeout(r, 150 + Math.random() * 400));
+    }
+  }
+  throw new Error('database busy, try again');
+}
+export function note(db, n) {
+  db.notify.unshift({ id: crypto.randomUUID(), at: nowIso(), level: n.level || 'info', title: String(n.title || '').slice(0, 200),
+    body: String(n.body || '').slice(0, 400), slug: n.slug || null });
+  db.notify = db.notify.slice(0, 100);
+}
+export async function addNotes(items) { await updateDB((db) => { items.forEach((n) => note(db, n)); }); }

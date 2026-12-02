@@ -206,6 +206,9 @@ class Episode:
         self.cues, self.captions = [], []
         for b in self.beats:
             self._plan(b)
+        # beak lip-sync: every Zaqzouq voice cue opens and chatters his beak for the length of that sound
+        TALK_LEN = dict(chirps_happy=0.9, chirps_laugh=1.0, chirp_surprised=0.35, chirp_question=0.45, dizzy=1.1)
+        self._talk = sorted((c["t"], TALK_LEN.get(c["kind"], 0.5)) for c in self.cues if c["track"] == "Dialogue")
 
     @staticmethod
     def _default_dur(b):
@@ -300,6 +303,14 @@ class Episode:
                                           squash=1.0 + 0.025 * math.sin(t * 2 * math.pi))]
         props, fx = [], []
         getattr(self, "_a_" + b["type"])(b, u, d, t, A, props, fx)
+        if "zaq" in A:
+            for c, ln in getattr(self, "_talk", ()):
+                if c <= t < c + ln:
+                    env = math.sin(math.pi * (t - c) / ln)
+                    talk = env * (0.3 + 0.35 * abs(math.sin((t - c) * 2 * math.pi * 6)))
+                    z = A["zaq"][1]
+                    z["beak_open"] = max(z.get("beak_open", 0) or 0, talk)
+                    break
         return A, props, fx
 
     def _a_intro_pop(self, b, u, d, t, A, props, fx):

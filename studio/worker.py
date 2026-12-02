@@ -38,6 +38,9 @@ def now():
 class Link:
     def __init__(self, run_id):
         self.run_id, self.buf, self.last, self.run = run_id, [], 0.0, {}
+        self.pending, self.all_events = {}, []
+        import atexit
+        atexit.register(self.close)
         self.enabled = bool(API and (SECRET or os.environ.get("ACTIONS_ID_TOKEN_REQUEST_URL")))
         self._oidc, self._oidc_at = None, 0
         os.makedirs(WORK, exist_ok=True)
@@ -74,6 +77,7 @@ class Link:
         e = dict(at=now(), agent=AGENTS.get(agent, agent), kind=kind, msg=msg, tool=tool, detail=detail, stage=stage, run_id=self.run_id)
         e = {k: v for k, v in e.items() if v is not None}
         self.buf.append(e)
+        self.all_events.append(e)
         self.logf.write(json.dumps(e, ensure_ascii=False) + "\n")
         self.logf.flush()
         print(f"[{e['agent']}] {kind}: {msg}" + (f" ({detail})" if detail else ""), flush=True)
@@ -84,16 +88,41 @@ class Link:
         self.run.update(run_id=self.run_id, heartbeat_at=now())
         self.flush(force=kw.get("force", False))
 
+    # One database write per flush (free-tier budget): state, events and any queued records travel together,
+    # at most every 20 s while working, immediately when forced (stage ends, run end).
+    FLUSH_EVERY = 20
+
     def flush(self, force=False):
-        if not self.enabled or (not force and time.time() - self.last < 8):
+        if not self.enabled or (not force and time.time() - self.last < self.FLUSH_EVERY):
             return
         self.last = time.time()
-        body = dict(run=self.run, events=self.buf)
+        body = dict(self.pending, run=self.run, events=self.buf)
         if self.call("/api/worker/push", body) is not None:
-            self.buf = []
+            self.buf, self.pending = [], {}
 
-    def push(self, **kw):
-        return self.call("/api/worker/push", kw)
+    def push(self, now=False, **kw):
+        """Queue records for the next flush (lists append, dicts merge)."""
+        for k, v in kw.items():
+            if v is None or v == [] or v == {}:
+                continue
+            if isinstance(v, list):
+                self.pending.setdefault(k, []).extend(v)
+            elif isinstance(v, dict):
+                cur = self.pending.setdefault(k, {})
+                for kk, vv in v.items():
+                    cur[kk] = {**cur.get(kk, {}), **vv} if isinstance(vv, dict) and isinstance(cur.get(kk), dict) else vv
+            else:
+                self.pending[k] = v
+        if now:
+            self.flush(force=True)
+
+    def close(self):
+        """End of run: last state + everything queued, and the run's full event log archived once."""
+        if not self.enabled or getattr(self, "_closed", False):
+            return
+        self._closed = True
+        self.pending["archive"] = self.all_events
+        self.flush(force=True)
 
     def list(self, prefix):
         r = self.call("/api/worker/list", dict(prefix=prefix)) or {}
@@ -267,6 +296,28 @@ def seed_import(L):
     L.event("exec", "fix", "اكتمل استيراد الأعمال السابقة إلى المخزن الخاص")
 
 
+def learn_from_youtube(L, YT):
+    """Programmatic learning, no AI: per-episode views next to the beat types the episode used, so the
+    next specs (written weekly by the AI creative task) and the spec order can lean on what works."""
+    projects = (L.call("/api/worker/pull") or {}).get("projects") or {}
+    ids = {p.get("youtube_id"): slug for slug, p in projects.items() if p.get("youtube_id")}
+    stats = YT.video_stats(list(ids))
+    rows, by_type = [], {}
+    for s_ in stats:
+        slug = ids.get(s_["id"])
+        _, spec = spec_by_slug(slug) if slug else (None, None)
+        types = sorted({b["type"] for b in (spec or {}).get("beats", [])})
+        rows.append(dict(s_, slug=slug, beat_types=types))
+        for t in types:
+            by_type.setdefault(t, []).append(s_["views"])
+    learn = dict(as_of=now(), source="YouTube Data API videos.list", episodes=rows,
+                 beat_type_avg_views={t: round(sum(v) / len(v)) for t, v in by_type.items()})
+    L.push(catalog=dict(performance=learn))
+    if rows:
+        best = max(rows, key=lambda r: r["views"])
+        L.event("analyst", "file", f"أفضل حلقة منشورة: «{best['title']}» ({best['views']} مشاهدة)")
+
+
 def main():
     run_id = dt.datetime.now(dt.timezone.utc).strftime("%Y%m%d-%H%M%S")
     L = Link(run_id)
@@ -315,6 +366,11 @@ def main():
             stats = YT.channel_stats()
             L.push(catalog=dict(channel=stats))
             L.event("analyst", "file", f"القناة: {stats['views']} مشاهدة · {stats['subscribers']} مشترك · {stats['public_videos']} فيديو")
+            # learning loop: how each episode we published is doing, tied to the beat types it used
+            try:
+                learn_from_youtube(L, YT)
+            except Exception as e:
+                L.event("analyst", "error", f"تعذّرت قراءة أداء الحلقات: {e}")
         else:
             L.event("research", "stage", "لا توجد صلاحية يوتيوب بعد؛ تُستخدم آخر إحصائيات محفوظة")
         L.push(catalog=dict(targets=dict(
@@ -332,6 +388,8 @@ def main():
                      stage=None, agent=None, tool=None, progress=None,
                      task=f"«{spec['title_ar']}»: " + ({"ready": "جاهز" + (f" ومنشور youtu.be/{vid}" if vid else " ومحفوظ"),
                                                         "qc_failed": "لم يجتز فحص الجودة", "paused": "متوقف مؤقتاً"}[result]))
+        L.push(notify=[dict(level="ok" if result == "ready" else "warn", slug=spec["slug"], title=f"«{spec['title_ar']}»: {final['task'].split(': ', 1)[-1]}",
+                            body="الحلقة والشورتات في المعرض" if result == "ready" else "")] if result in ("ready", "paused") else [])
         L.push(done_slugs=[spec["slug"]] if result == "ready" else [],
                videos=[dict(title=spec["title_ar"], kind="طويل", state="published" if vid else "ready", date=now()[:10],
                             youtube_id=vid, note="" if vid else "بانتظار صلاحية النشر أو موقوف")] if result == "ready" else [],
@@ -344,7 +402,8 @@ def main():
     except Exception as e:
         L.event("dev", "error", f"خطأ: {e}", detail=traceback.format_exc()[-600:])
         L.state(status="failed", task=f"فشل: {e}", progress=None, finished_at=now(), retries_today=int((pulled.get("run") or {}).get("retries_today", 0)) + 1, force=True)
-        L.push(requests=[dict(id=h["id"], status="rejected", result=str(e)[:200]) for h in handled])
+        L.push(requests=[dict(id=h["id"], status="rejected", result=str(e)[:200]) for h in handled],
+               notify=[dict(level="bad", title="توقف الإنتاج بخطأ", body=str(e)[:200])])
         return 1
 
 

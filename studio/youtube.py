@@ -37,6 +37,22 @@ def channel_stats():
                 as_of=dt.date.today().isoformat(), source="YouTube Data API channels.list")
 
 
+def video_stats(ids):
+    """Views, likes and comments for our own uploads (videos.list, 1 quota unit per call of up to 50 ids)."""
+    ids = [i for i in ids if i][:50]
+    if not ids:
+        return []
+    tok = _token()
+    j, _ = _req("GET", "https://www.googleapis.com/youtube/v3/videos?part=statistics,contentDetails,snippet&id=" + ",".join(ids), tok)
+    out = []
+    for it in j.get("items", []):
+        st = it.get("statistics", {})
+        out.append(dict(id=it["id"], title=it["snippet"]["title"], published_at=it["snippet"]["publishedAt"],
+                        duration=it["contentDetails"]["duration"], views=int(st.get("viewCount", 0)),
+                        likes=int(st.get("likeCount", 0)), comments=int(st.get("commentCount", 0))))
+    return out
+
+
 def upload(video, meta, thumb=None, srts=(), log=print):
     tok = _token()
     body = dict(snippet=dict(title=meta["title"][:100], description=meta["description"][:4900], tags=meta.get("tags", [])[:30],

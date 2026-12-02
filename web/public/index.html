@@ -85,6 +85,14 @@ td{padding:6px;border-bottom:1px solid var(--line);vertical-align:middle}
 .empty{color:var(--mut);padding:14px;text-align:center;font-size:13px}
 .state-published{color:var(--ok)}.state-blocked{color:var(--bad)}.state-ready,.state-scheduled{color:var(--warn)}
 .note{font-size:12px;color:var(--mut);margin:8px 0 0}
+.notes{display:grid;gap:6px;max-height:260px;overflow:auto}
+.nt{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:10px;background:var(--panel2);border-inline-start:4px solid var(--line)}
+.nt.ok{border-color:var(--ok)}.nt.warn{border-color:var(--warn)}.nt.bad{border-color:var(--bad)}.nt.unread{outline:1px solid var(--acc)}
+.nt b{display:block}.nt small{color:var(--mut)}
+#bell{cursor:pointer}#bell .cnt{background:var(--bad);color:#fff;border-radius:999px;padding:0 6px;font-size:11px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.chips button{border:1px solid var(--line);background:var(--panel2);border-radius:999px;padding:2px 10px;cursor:pointer;font-size:12px;min-height:32px}
+.qcg{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}.qc1{padding:8px 10px;border-radius:10px;background:var(--panel2);font-size:13px}
+.qc1 b{display:block}.qc1.okk{border-inline-start:4px solid var(--ok)}.qc1.no{border-inline-start:4px solid var(--bad)}.qc1.soft{border-inline-start:4px solid var(--warn)}
 .toast{position:fixed;bottom:16px;inset-inline-start:16px;background:var(--panel2);border:1px solid var(--line);padding:10px 14px;border-radius:10px;z-index:9}
 #login{position:fixed;inset:0;z-index:20;background:var(--bg);display:grid;place-items:center;padding:16px}
 #login[hidden]{display:none}
@@ -98,6 +106,7 @@ td{padding:6px;border-bottom:1px solid var(--line);vertical-align:middle}
     <span class="pill" id="conn"><span class="dot" id="connDot"></span><span id="connTxt">جارٍ الاتصال…</span></span>
     <span class="pill" id="sys"><span class="dot" id="sysDot"></span><span id="sysTxt">—</span></span>
     <span class="pill" id="pubPill"><span class="dot" id="pubDot"></span><span id="pubTxt">—</span></span>
+    <span class="pill" id="bell" title="الإشعارات" role="button" tabindex="0">🔔 <span id="bellTxt">الإشعارات</span> <span class="cnt" id="bellCnt" hidden></span></span>
     <span class="spacer"></span>
     <span class="sm mut" id="hb"></span>
   </div>
@@ -106,6 +115,7 @@ td{padding:6px;border-bottom:1px solid var(--line);vertical-align:middle}
     <button role="tab" data-tab="media">الفيديو والمعرض</button>
     <button role="tab" data-tab="audio">الصوت والمكساج</button>
     <button role="tab" data-tab="sfx">المؤثرات الصوتية</button>
+    <button role="tab" data-tab="quality">الجودة الإبداعية</button>
     <button role="tab" data-tab="videos">الجاهز والمنشور</button>
     <button role="tab" data-tab="yt">إحصائيات يوتيوب</button>
     <button role="tab" data-tab="engine">المحرك والاستهلاك</button>
@@ -115,6 +125,10 @@ td{padding:6px;border-bottom:1px solid var(--line);vertical-align:middle}
 <main>
 <!-- LIVE -->
 <section id="live" class="grid">
+  <div class="card c12" id="notesCard">
+    <h2>الإشعارات <small>اكتمال الإنتاج، فشل الفحص، المراقب اليومي</small> <button class="btn" id="notesRead" style="float:left;min-height:30px;padding:0 10px">تعليم الكل كمقروء</button></h2>
+    <div class="notes" id="notes"><div class="empty">لا توجد إشعارات بعد.</div></div>
+  </div>
   <div class="card c8">
     <h2>العملية الجارية الآن <small id="runId"></small></h2>
     <div class="now">
@@ -186,7 +200,7 @@ td{padding:6px;border-bottom:1px solid var(--line);vertical-align:middle}
 
 <!-- MEDIA -->
 <section id="media" class="grid" hidden>
-  <div class="card c8"><h2 id="vTitle">مشغل الفيديو</h2><video id="vPlayer" controls playsinline preload="metadata"></video><p class="note" id="vMeta"></p></div>
+  <div class="card c8"><h2 id="vTitle">مشغل الفيديو</h2><video id="vPlayer" controls playsinline preload="metadata"></video><p class="note" id="vMeta"></p><div class="chips" id="vScenes"></div></div>
   <div class="card c4"><h2>الفيديوهات الأولية والنهائية</h2><div class="list" id="vList"><div class="empty">—</div></div></div>
   <div class="card c12"><h2>معرض المشاهد والشخصيات والصور</h2><div class="gal" id="gal"><div class="empty">—</div></div></div>
 </section>
@@ -210,6 +224,19 @@ td{padding:6px;border-bottom:1px solid var(--line);vertical-align:middle}
     <div class="wrap"><table><thead><tr><th>المؤثر</th><th>التصنيف</th><th>مواضعه في الفيديو (ث)</th><th>الترخيص</th><th>المصدر</th><th>استماع</th></tr></thead><tbody id="sfxBody"></tbody></table></div>
     <p class="note">البحث والتنزيل والتركيب الجديدة تظهر لحظة حدوثها في «سجل العمليات المباشر» بنوع «بحث» و«تنزيل».</p>
   </div>
+</section>
+
+<!-- QUALITY -->
+<section id="quality" class="grid" hidden>
+  <div class="card c12">
+    <h2>الجودة الإبداعية <small>الحركة، القصة، الكوميديا، حضور الشخصيات، تزامن الصوت مع الحركة — مقاسة آلياً من الفيديو نفسه</small></h2>
+    <div class="row"><label class="sm mut" for="qProj">الحلقة:</label><select id="qProj"></select><span class="spacer"></span><b id="qScore"></b></div>
+    <div class="qcg" id="qChecks" style="margin-top:10px"><div class="empty">—</div></div>
+    <p class="note">البوابات (أحمر عند الفشل) تمنع النشر. الملاحظات (برتقالي) لا تمنعه لكنها تذهب لمهمة التحسين الإبداعي الأسبوعية التي ينفذها Claude.</p>
+  </div>
+  <div class="card c6"><h2>لوحة المشاهد <small>لقطة من كل مشهد في الحلقة النهائية</small></h2><div id="qSheet"><div class="empty">—</div></div></div>
+  <div class="card c6"><h2>معاينة التصميم <small>قبل الرندر</small></h2><div id="qDesign"><div class="empty">—</div></div></div>
+  <div class="card c12"><h2>الفحص التقني</h2><div class="wrap"><table><thead><tr><th>الملف</th><th>النتيجة</th><th>المدة</th><th>الجهارة</th><th>الذروة</th><th>سواد / تجمّد</th></tr></thead><tbody id="qTech"></tbody></table></div></div>
 </section>
 
 <!-- VIDEOS -->
@@ -236,6 +263,11 @@ td{padding:6px;border-bottom:1px solid var(--line);vertical-align:middle}
   <div class="card c12"><h2>آخر التشغيلات <small id="ghAt"></small></h2>
     <div class="wrap"><table><thead><tr><th>البدء</th><th>السبب</th><th>الحالة</th><th>المدة</th><th>السجل</th></tr></thead><tbody id="ghBody"></tbody></table></div>
     <p class="note">المستودع عام، ودقائق GitHub Actions على الخوادم القياسية مجانية للمستودعات العامة. الأرقام هنا مقروءة مباشرة من واجهة GitHub ومن المخزن، لا تقديرات.</p>
+  </div>
+  <div class="card c12"><h2>السجل اليومي للاستهلاك <small>يكتبه المراقب اليومي تلقائياً</small></h2>
+    <div class="wrap"><table><thead><tr><th>اليوم</th><th>تشغيلات GitHub</th><th>دقائق</th><th>المخزن</th><th>ذاكرة GitHub المؤقتة</th><th>كتابات قاعدة البيانات (الشهر)</th><th>مهام Claude المعلقة</th><th>نسخة احتياطية</th></tr></thead><tbody id="useBody"></tbody></table></div>
+    <p class="note" id="wdNote"></p>
+    <p class="note">حدود الخطط المجانية المعتمدة: GitHub Actions للمستودع العام مجاني · Vercel Blob المجاني: 1 GB تخزين، 2000 عملية كتابة/سرد شهرياً، 10000 قراءة غير مخزنة · Claude: مهمة إبداعية أسبوعية واحدة فقط، والمحرك نفسه لا يستهلك توكنات.</p>
   </div>
 </section>
 
@@ -283,6 +315,88 @@ td{padding:6px;border-bottom:1px solid var(--line);vertical-align:middle}
 
   const state = {run: null, control: null, logs: [], agents: [], scenes: [], projects: [], requests: [], media: []};
   let canWrite = false;
+
+
+  // ---------- notifications ----------
+  function renderNotes() {
+    const list = state.notes || []; const box = $('notes'); box.replaceChildren();
+    const unread = list.filter((n) => !n.read).length;
+    $('bellCnt').hidden = !unread; $('bellCnt').textContent = unread;
+    if (!list.length) { box.appendChild(el('div', 'empty', 'لا توجد إشعارات بعد.')); return; }
+    list.slice(0, 20).forEach((n) => {
+      const d = el('div', 'nt ' + (n.level || '') + (n.read ? '' : ' unread'));
+      const t = el('div'); t.appendChild(el('b', null, n.title)); if (n.body) t.appendChild(el('span', 'sm', n.body));
+      t.appendChild(el('small', null, ' · ' + tfmt(n.at))); d.appendChild(t); box.appendChild(d);
+    });
+    const newest = list[0];
+    if (newest && !newest.read && state.lastNote && newest.id !== state.lastNote) toast(newest.title);
+    state.lastNote = newest ? newest.id : null;
+  }
+  $('bell').addEventListener('click', () => { document.querySelector('.tabs button[data-tab="live"]').click(); $('notesCard').scrollIntoView({ behavior: 'smooth' }); });
+  $('notesRead').addEventListener('click', async () => { try { await api('/api/request', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'notes_read' }) }); (state.notes || []).forEach((n) => n.read = true); renderNotes(); } catch (e) { toast('تعذّر: ' + e.message); } });
+
+  // ---------- creative quality ----------
+  function renderQuality() {
+    const projs = Object.values(state.projects || {}).sort((a, b) => String(b.updated_at).localeCompare(String(a.updated_at)));
+    const sel = $('qProj'); const keep = sel.value; sel.replaceChildren();
+    projs.forEach((p) => { const o = el('option', null, p.title_ar || p.id); o.value = p.id; sel.appendChild(o); });
+    if (keep && projs.some((p) => p.id === keep)) sel.value = keep;
+    const p = projs.find((x) => x.id === sel.value) || projs[0];
+    const box = $('qChecks'); box.replaceChildren(); $('qScore').textContent = '';
+    ['qSheet', 'qDesign'].forEach((id) => { $(id).replaceChildren(el('div', 'empty', '—')); });
+    $('qTech').replaceChildren();
+    if (!p) { box.appendChild(el('div', 'empty', 'لا توجد حلقات بعد.')); return; }
+    const cr = p.creative;
+    if (!cr || !cr.checks) box.appendChild(el('div', 'empty', cr ? `النتيجة ${cr.score} (التفاصيل تظهر من التشغيلة القادمة)` : 'لم يُفحص بعد.'));
+    else {
+      $('qScore').textContent = `${cr.ok ? 'اجتازت' : 'لم تجتز'} · ${cr.score}`;
+      cr.checks.forEach((c) => { const d = el('div', 'qc1 ' + (c.ok ? 'okk' : c.gate ? 'no' : 'soft')); d.appendChild(el('b', null, (c.ok ? '✓ ' : c.gate ? '✗ ' : '! ') + c.name)); d.appendChild(el('span', 'sm mut', c.detail)); box.appendChild(d); });
+    }
+    const putImg = (id, m) => { if (!m || !safeUrl(m.url)) return; const im = el('img'); im.src = m.url; im.alt = m.label; im.loading = 'lazy'; im.style.width = '100%'; im.style.borderRadius = '10px'; im.style.cursor = 'zoom-in'; im.addEventListener('click', () => openImg(m.url, m.label)); $(id).replaceChildren(im); };
+    putImg('qSheet', state.media.find((m) => (m.pathname || '').endsWith(`${p.id}/creative_sheet.jpg`)));
+    putImg('qDesign', state.media.find((m) => (m.pathname || '').endsWith(`${p.id}/design_sheet.jpg`)));
+    const tb = $('qTech');
+    Object.entries(p.qc_detail || {}).forEach(([f, r]) => {
+      const tr = tb.insertRow(); tr.insertCell().textContent = f;
+      tr.insertCell().appendChild(el('span', 'k ' + (r.ok ? 'fix' : 'error'), r.ok ? 'ناجح' : 'فشل'));
+      tr.insertCell().textContent = r.duration ? r.duration.toFixed(1) + ' ث' : '—';
+      tr.insertCell().textContent = r.lufs != null ? r.lufs + ' LUFS' : '—';
+      tr.insertCell().textContent = r.true_peak_dbtp != null ? r.true_peak_dbtp + ' dBTP' : '—';
+      tr.insertCell().textContent = `${r.black_segments ?? '—'} / ${r.frozen_segments ?? '—'}`;
+    });
+    if (!tb.rows.length) { const tr = tb.insertRow(); const td = tr.insertCell(); td.colSpan = 6; td.className = 'empty'; td.textContent = Object.keys(p.qc || {}).length ? 'التفاصيل تظهر من التشغيلة القادمة' : 'لم يُفحص بعد.'; }
+  }
+  $('qProj').addEventListener('change', renderQuality);
+
+  // ---------- scene chips: jump inside the episode ----------
+  function renderScenes(v) {
+    const box = $('vScenes'); box.replaceChildren();
+    const p = Object.values(state.projects || {}).find((x) => x.title_ar === v.project);
+    if (!p || !p.scenes || v.role !== 'final' || /short|شورت/i.test(v.label)) return;
+    p.scenes.forEach((sc) => { const b = el('button', null, `${sc.i + 1}. ${sc.caption || sc.type}`); b.type = 'button'; b.title = `${sc.t0} ث`; b.addEventListener('click', () => { const pl = $('vPlayer'); pl.currentTime = sc.t0; pl.play().catch(() => {}); }); box.appendChild(b); });
+  }
+
+  // ---------- daily usage ----------
+  function renderUsage(a) {
+    const b = $('useBody'); b.replaceChildren();
+    const days = a.usage || [];
+    if (!days.length) { const tr = b.insertRow(); const td = tr.insertCell(); td.colSpan = 8; td.className = 'empty'; td.textContent = 'أول سجل يُكتب عند أول تشغيل للمراقب اليومي (01:20 بتوقيت بغداد).'; }
+    days.forEach((u) => {
+      const tr = b.insertRow(); tr.insertCell().textContent = u.day;
+      const ac = u.actions || {}; tr.insertCell().textContent = ac.error ? ac.error : `${fmt(ac.runs)} (نجح ${fmt(ac.success)}، فشل ${fmt(ac.failure)})`;
+      tr.insertCell().textContent = ac.minutes != null ? fmt(ac.minutes) : '—';
+      tr.insertCell().textContent = u.store && u.store.bytes != null ? `${(u.store.bytes / 1e6).toFixed(0)} MB / ${fmt(u.store.files)} ملف` : '—';
+      tr.insertCell().textContent = u.cache ? `${(u.cache.bytes / 1e6).toFixed(0)} MB` : '—';
+      tr.insertCell().textContent = fmt(u.db_writes_month);
+      tr.insertCell().textContent = u.ai_tasks ? fmt(u.ai_tasks.pending) : '—';
+      tr.insertCell().textContent = u.backup && u.backup.file ? 'تمت' : (u.backup && u.backup.error ? 'فشلت' : '—');
+    });
+    const w = a.watchdog && a.watchdog.last;
+    const W = { ok: 'إنتاج اليوم مكتمل', running: 'المحرك يعمل', paused: 'النظام متوقف مؤقتاً', woke: 'أيقظ المحرك', no_token: 'لم يكتمل إنتاج اليوم ولا يوجد مفتاح إيقاظ', limit: 'بلغ حد المحاولات', none: '—' };
+    $('wdNote').textContent = w ? `آخر فحص للمراقب: ${tfmt(w.at)} — ${W[w.action] || w.action}` : 'المراقب اليومي لم يعمل بعد.';
+    const m = new Date().toISOString().slice(0, 7);
+    if (a.db_writes) $('wdNote').textContent += ` · كتابات قاعدة البيانات هذا الشهر: ${fmt(a.db_writes[m] || 0)}`;
+  }
 
   function setConn(kind, txt) { $('connDot').className = 'dot ' + kind; $('connTxt').textContent = txt; }
 
@@ -343,6 +457,7 @@ td{padding:6px;border-bottom:1px solid var(--line);vertical-align:middle}
       else { $('ghRuns').textContent = fmt(a.month.runs); $('ghMin').textContent = `${fmt(a.month.minutes_listed)} دقيقة تشغيل في آخر ${fmt(a.month.listed)} تشغيلاً`; }
       $('stSize').textContent = a.store ? (a.store.bytes / 1e6).toFixed(1) + ' MB' : '—'; $('stFiles').textContent = a.store ? `${fmt(a.store.files)} ملفاً` : '';
       $('ghCache').textContent = a.cache ? (a.cache.bytes / 1e6).toFixed(0) + ' MB' : '—'; $('ghVis').textContent = (a.cache ? `${fmt(a.cache.count)} عنصراً محفوظاً · ` : '') + (a.visibility === 'public' ? 'مستودع عام' : (a.visibility || ''));
+      renderUsage(a);
       const b = $('ghBody'); b.replaceChildren();
       (a.runs || []).slice(0, 15).forEach((r) => {
         const tr = b.insertRow(); tr.insertCell().textContent = tfmt(r.run_started_at || r.created_at);
@@ -448,7 +563,7 @@ td{padding:6px;border-bottom:1px solid var(--line);vertical-align:middle}
   function playVideo(v, btn, quiet) {
     const u = safeUrl(v.url); if (!u) return;
     const p = $('vPlayer'); p.src = u; $('vTitle').textContent = v.label;
-    $('vMeta').textContent = [v.project, v.meta].filter(Boolean).join(' · ');
+    $('vMeta').textContent = [v.project, v.meta].filter(Boolean).join(' · '); renderScenes(v);
     document.querySelectorAll('#vList .item').forEach((x) => x.setAttribute('aria-current', x === btn));
     if (!quiet) p.play().catch(() => {});
   }
@@ -530,15 +645,17 @@ td{padding:6px;border-bottom:1px solid var(--line);vertical-align:middle}
   }
   function applyLive(s) {
     state.run = s.run; state.control = s.control || {}; state.requests = s.requests || []; state.logs = s.logs || [];
+    state.notes = s.notifications || []; renderNotes();
     renderRun(); renderControl(); renderRequests(); renderLog(); renderAgents();
   }
   async function loadAll() {
     const s = await api('/api/state');
     applyLive(s);
+    state.projects = s.projects || {};
     state.media = (s.media || []).slice().sort((a, b) => (b.order || 0) - (a.order || 0));
     renderMedia();
     Object.entries(s.catalog || {}).forEach(([k, v]) => renderCatalog(k, v));
-    renderProjects(s.projects);
+    renderProjects(s.projects); state.projects = s.projects || {}; renderQuality();
     setConn('live', 'متصل بالخادم');
     if (!$('engine').hidden) loadActions();
   }
@@ -555,6 +672,10 @@ td{padding:6px;border-bottom:1px solid var(--line);vertical-align:middle}
     });
     es.onerror = () => setConn('warn', 'إعادة الاتصال…');
   }
+  // free-tier saver: after 20 minutes without any touch the live stream pauses; any tap resumes it
+  let lastTouch = Date.now();
+  ['pointerdown', 'keydown', 'scroll'].forEach((ev) => document.addEventListener(ev, () => { lastTouch = Date.now(); if (!es && canWrite && !document.hidden) { openStream(); loadAll().catch(() => {}); } }, { passive: true }));
+  setInterval(() => { if (es && Date.now() - lastTouch > 20 * 60e3) { es.close(); es = null; setConn('warn', 'التحديث المباشر متوقف لتوفير الموارد — المس الشاشة للاستئناف'); } }, 30e3);
   document.addEventListener('visibilitychange', () => { if (document.hidden) { if (es) { es.close(); es = null; } } else if (!es && canWrite) { openStream(); loadAll().catch(() => {}); } });
   function showLogin() { $('login').hidden = false; }
   $('loginForm').addEventListener('submit', async (e) => {

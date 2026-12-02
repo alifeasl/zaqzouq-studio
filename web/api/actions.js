@@ -1,6 +1,5 @@
 // GitHub Actions status for the control room (public repository API; cached in memory for 60 s per instance).
-import { isOwner } from '../lib/store.js';
-import { list } from '@vercel/blob';
+import { isOwner, loadDB } from '../lib/store.js';
 let cache = null, at = 0;
 async function gh(path) {
   const h = { Accept: 'application/vnd.github+json', 'User-Agent': 'zaqzouq-control' };
@@ -12,7 +11,7 @@ async function gh(path) {
 export default async function handler(req, res) {
   if (!isOwner(req)) return res.status(401).json({ error: 'login required' });
   res.setHeader('Cache-Control', 'no-store');
-  if (cache && Date.now() - at < 60e3) return res.json({ ...cache, cached_s: Math.round((Date.now() - at) / 1000) });
+  if (cache && Date.now() - at < 120e3) return res.json({ ...cache, cached_s: Math.round((Date.now() - at) / 1000) });
   const out = { repo: process.env.GH_REPO, fetched_at: new Date().toISOString() };
   try {
     const month = new Date().toISOString().slice(0, 7);
@@ -24,10 +23,14 @@ export default async function handler(req, res) {
     try { const c = await gh('/actions/cache/usage'); out.cache = { bytes: c.active_caches_size_in_bytes, count: c.active_caches_count }; } catch (e) { out.cache = null; }
     try { const rp = await gh(''); out.visibility = rp.visibility; } catch (e) { out.visibility = null; }
   } catch (e) { out.error = String(e.message || e); }
+  // store size: from the media records (no list call; list() is a paid-tier "advanced operation" beyond the free quota)
   try {
-    let n = 0, bytes = 0, cursor;
-    do { const r = await list({ cursor, limit: 1000 }); n += r.blobs.length; bytes += r.blobs.reduce((a, b) => a + b.size, 0); cursor = r.hasMore ? r.cursor : null; } while (cursor);
-    out.store = { files: n, bytes };
+    const db = await loadDB(30e3);
+    out.store = { files: db.media.length, bytes: db.media.reduce((a, m) => a + (m.size || 0), 0), from: 'media records' };
+    const last = (db.usage || [])[0]; if (last && last.store && last.store.bytes) out.store = { ...last.store, from: `daily count ${last.day}` };
+    out.usage = (db.usage || []).slice(0, 30);
+    out.db_writes = db.ops || {};
+    out.watchdog = db.watchdog || null;
   } catch (e) { out.store = null; }
   cache = out; at = Date.now();
   res.json(out);
