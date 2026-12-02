@@ -17,6 +17,7 @@ import subprocess
 import sys
 import time
 import traceback
+import urllib.error
 import urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -98,15 +99,24 @@ class Link:
         """Upload a file to the private store with a presigned PUT from the control room."""
         if not self.enabled:
             return None
-        r = self.call("/api/worker/presign", dict(pathname=pathname, content_type=content_type))
-        if not r or "url" not in r:
-            raise RuntimeError("presign failed for " + pathname)
         data = open(path, "rb").read()
-        req = urllib.request.Request(r["url"], data=data, method="PUT",
-                                     headers={"Content-Type": content_type, **r.get("headers", {})})
-        with urllib.request.urlopen(req, timeout=600) as resp:
-            resp.read()
-        return pathname
+        tried = []
+        # the store checks the declared type against the file; text formats get a few accepted spellings
+        alts = {"text/plain": ["application/x-subrip", "text/plain", "text/plain; charset=utf-8", "application/octet-stream"],
+                "application/json": ["application/json", "text/plain", "application/octet-stream"]}.get(content_type, [content_type])
+        for ct in alts:
+            r = self.call("/api/worker/presign", dict(pathname=pathname, content_type=ct))
+            if not r or "url" not in r:
+                tried.append(f"{ct}: presign failed")
+                continue
+            req = urllib.request.Request(r["url"], data=data, method="PUT", headers={"Content-Type": ct, **r.get("headers", {})})
+            try:
+                with urllib.request.urlopen(req, timeout=600) as resp:
+                    resp.read()
+                return pathname
+            except urllib.error.HTTPError as e:
+                tried.append(f"{ct}: HTTP {e.code} {e.read()[:200]!r}")
+        raise RuntimeError(f"upload refused for {pathname}: " + " | ".join(tried))
 
 
 # ---------------- helpers ----------------
@@ -381,7 +391,11 @@ def produce(L, spec_path, spec, control, reset=()):
         pathname = f"projects/{slug}/{name}"
         size = os.path.getsize(p)
         if L.enabled:
-            L.upload(p, pathname, ct)
+            try:
+                L.upload(p, pathname, ct)
+            except Exception as e:  # a refused side file must not throw away a finished episode
+                L.event("dev", "error", f"تعذّر رفع {name}", detail=str(e)[:400])
+                continue
         kind = "image" if ct.startswith("image") else ("audio" if role in ("before_mix", "after_mix") else "video" if ct == "video/mp4" else "file")
         media.append(dict(id=f"{slug}-{i}", order=int(time.time()) * 100 + i, kind=kind, role=role, label=f"{spec['title_ar']} — {label}",
                           pathname=pathname, project=spec["title_ar"], size=size, sha256=sha256(p), created_at=now()))
