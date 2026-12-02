@@ -23,7 +23,7 @@ env:
 jobs:
   produce:
     runs-on: ubuntu-24.04
-    timeout-minutes: 90
+    timeout-minutes: 80
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -33,19 +33,22 @@ jobs:
         run: |
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then echo "run=true" >> "$GITHUB_OUTPUT"; exit 0; fi
           python studio/worker.py --check
-      - name: cache sound library
+      - name: restore sound library
         if: steps.check.outputs.run == 'true'
-        uses: actions/cache@v4
+        id: libcache
+        uses: actions/cache/restore@v4
         with: { path: /home/runner/zaqzouq_sound_library, key: sfx-lib-v1 }
-      - name: cache pip
-        if: steps.check.outputs.run == 'true'
-        uses: actions/cache@v4
-        with: { path: ~/.cache/pip, key: pip-v1 }
       - name: set up studio
         if: steps.check.outputs.run == 'true'
+        timeout-minutes: 15
         run: bash studio/setup.sh "$PWD/studio"
+      - name: save sound library
+        if: steps.check.outputs.run == 'true' && steps.libcache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with: { path: /home/runner/zaqzouq_sound_library, key: sfx-lib-v1 }
       - name: produce
         if: steps.check.outputs.run == 'true'
+        timeout-minutes: 60
         env:
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
