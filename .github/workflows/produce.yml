@@ -4,6 +4,9 @@ name: produce
 #   the daily episode is due (after 01:00 Baghdad), or a failed run needs a retry.
 # - on demand: the control room's "تشغيل النظام" button wakes it through workflow_dispatch (when a dispatch token is set).
 on:
+  push:                # a code update runs the engine once, so changes are tested on the real runner right away
+    branches: [main]
+    paths: ["studio/**", ".github/workflows/produce.yml"]
   schedule:
     - cron: "*/10 * * * *"
   workflow_dispatch:
