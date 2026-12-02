@@ -11,19 +11,19 @@ echo "[setup] system packages"
 # 1) system packages: FluidSynth + FluidR3 GM soundfont (MIT)
 if ! command -v fluidsynth >/dev/null; then
   if sudo -n true 2>/dev/null; then S=sudo; else S=; fi
-  $S apt-get -o DPkg::Lock::Timeout=180 update -qq && $S apt-get -o DPkg::Lock::Timeout=180 install -y -qq fluidsynth fluid-soundfont-gm ffmpeg libcairo2-dev pkg-config fontconfig libraqm0 libfribidi0 libharfbuzz0b >/dev/null
+  timeout 300 $S apt-get -o DPkg::Lock::Timeout=180 update -qq && timeout 600 $S apt-get -o DPkg::Lock::Timeout=180 install -y -qq fluidsynth fluid-soundfont-gm ffmpeg libcairo2-dev pkg-config fontconfig libraqm0 libfribidi0 libharfbuzz0b >/dev/null
 fi
 
 echo "[setup] python libraries"
 # 2) python libraries
-pip install --break-system-packages -q pycairo numpy scipy "pillow>=12.3" fonttools brotli \
+timeout 600 pip install --break-system-packages -q pycairo numpy scipy "pillow>=12.3" fonttools brotli \
   librosa opencv-python-headless mido \
   pedalboard pyloudnorm noisereduce soundfile matplotlib --progress-bar off --timeout 60 --retries 3
 
 echo "[setup] fonts"
 # 3) fonts (OFL): Lalezar (Arabic + Latin merged), Cairo, Fredoka
 cd /tmp/zq-fonts
-npm pack -s @fontsource/lalezar @fontsource/cairo @fontsource/fredoka >/dev/null
+timeout 180 npm pack -s @fontsource/lalezar @fontsource/cairo @fontsource/fredoka >/dev/null
 for f in *.tgz; do mkdir -p "${f%.tgz}" && tar xzf "$f" -C "${f%.tgz}"; done
 python3 - <<'EOF'
 import glob, os
@@ -45,5 +45,5 @@ fc-cache -f >/dev/null
 
 echo "[setup] sound library"
 # 4) Zaqzouq Sound Library (CC0 sources on GitHub, sparse clone, ~70 MB) + catalog with licenses
-[ -f "$LIB/catalog.json" ] || python3 "$STUDIO/sound_library.py" "$LIB"
+[ -f "$LIB/catalog.json" ] || timeout 900 python3 "$STUDIO/sound_library.py" "$LIB"
 python3 -c "import cairo, librosa, cv2, mido, pedalboard, pyloudnorm; from PIL import features; assert features.check(\"raqm\"), \"Pillow has no raqm (Arabic shaping)\"; print(\"studio ready\")"

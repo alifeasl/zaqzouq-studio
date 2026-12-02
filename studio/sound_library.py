@@ -50,19 +50,35 @@ PICKS = {
 }
 
 
+def _git(args, tries=3, limit=300):
+    """git with a hard time limit and retries: a partial clone can stall without output on a busy runner."""
+    env = dict(os.environ, GIT_TERMINAL_PROMPT="0", GIT_HTTP_LOW_SPEED_LIMIT="1000", GIT_HTTP_LOW_SPEED_TIME="60")
+    for i in range(tries):
+        try:
+            subprocess.run(["git", *args], check=True, timeout=limit, env=env)
+            return
+        except (subprocess.TimeoutExpired, subprocess.CalledProcessError) as e:
+            print(f"[sound-library] git {args[0]} failed ({type(e).__name__}), try {i + 1}/{tries}", flush=True)
+            if i == tries - 1:
+                raise
+
+
 def fetch():
+    import shutil
     os.makedirs(SRC, exist_ok=True)
     for key, s in SOURCES.items():
         d = os.path.join(SRC, "sfx-kit" if key == "sfx-kit" else "CC0-Public-Domain-Sounds")
-        if os.path.isdir(d):
+        if os.path.isdir(os.path.join(d, ".git")) and os.path.exists(os.path.join(d, ".zq_ok")):
             continue
+        shutil.rmtree(d, ignore_errors=True)
         url = f"https://github.com/{s['repo']}"
+        print(f"[sound-library] cloning {s['repo']}", flush=True)
         if s["sparse"]:
-            subprocess.run(["git", "clone", "-q", "--depth", "1", "--filter=blob:none", "--sparse", url, d], check=True)
-            subprocess.run(["git", "-C", d, "sparse-checkout", "set", "--no-cone", *[f"/{p}" for p in s["sparse"]]],
-                           check=True)
+            _git(["clone", "-q", "--depth", "1", "--filter=blob:none", "--sparse", url, d])
+            _git(["-C", d, "sparse-checkout", "set", "--no-cone", *[f"/{p}" for p in s["sparse"]]], limit=600)
         else:
-            subprocess.run(["git", "clone", "-q", "--depth", "1", url, d], check=True)
+            _git(["clone", "-q", "--depth", "1", url, d], limit=600)
+        open(os.path.join(d, ".zq_ok"), "w").close()
 
 
 def _load(path):
