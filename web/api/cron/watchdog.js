@@ -1,10 +1,9 @@
 // Vercel Cron (free tier, daily) — the studio's watchdog. Runs without Claude and without GitHub's own scheduler:
 //  1. detects that today's episode did not start / finish on time and wakes the engine (workflow_dispatch) within a retry limit
 //  2. writes the daily usage record: GitHub Actions runs and minutes, cache size, private store size, AI (Claude) tasks
-//  3. backs up the control-room database (state/db.json) to backups/YYYY-MM-DD.json and keeps the last 30 days of backups
+//  3. backs up the control-room database document to a 'backup:YYYY-MM-DD' row and keeps the last 30 days of backups
 //  4. leaves a notification in the control room for anything the owner should know
-import { loadDB, updateDB, nowIso, note, DB } from '../../lib/store.js';
-import { list, copy, del } from '@vercel/blob';
+import { loadDB, updateDB, nowIso, note, storageUsage, backupDB } from '../../lib/store.js';
 
 const REPO = () => process.env.GH_REPO;
 const baghdad = (d = new Date()) => new Date(d.getTime() + 3 * 3600e3).toISOString().slice(0, 10);
@@ -32,26 +31,15 @@ async function usage(day, db) {
     const c = await gh('/actions/cache/usage');
     if (c.ok) { const j = await c.json(); out.cache = { bytes: j.active_caches_size_in_bytes, count: j.active_caches_count, limit_bytes: 10e9 }; }
   } catch (e) { out.actions = { error: String(e.message || e) }; }
-  try {
-    let n = 0, bytes = 0, cursor;
-    do { const r = await list({ cursor, limit: 1000 }); n += r.blobs.length; bytes += r.blobs.reduce((a, b) => a + b.size, 0); cursor = r.hasMore ? r.cursor : null; } while (cursor);
-    out.store = { files: n, bytes, free_tier_bytes: 1e9 };
-  } catch (e) { out.store = { error: String(e.message || e) }; }
+  try { const u = await storageUsage(); out.store = { files: u.files, bytes: u.bytes, free_tier_bytes: 1e9, note: 'Supabase free plan: 1 GB files, 5 GB egress a month' }; }
+  catch (e) { out.store = { error: String(e.message || e) }; }
   out.ai_tasks = { total: db.ai.length, pending: db.ai.filter((x) => x.status === 'pending').length,
     note: 'Claude tokens are spent only by the weekly creative task; the engine itself uses no AI tokens' };
   out.db_writes_month = (db.ops || {})[day.slice(0, 7)] || 0;
   return out;
 }
 
-async function backup(day) {
-  // one copy of the database document per day (one operation), originals never touched
-  await copy(DB, `backups/${day}.json`, { access: 'private', addRandomSuffix: false, allowOverwrite: true, contentType: 'application/json' });
-  const cutoff = new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10);
-  const r = await list({ prefix: 'backups/', limit: 1000 });
-  const old = r.blobs.filter((b) => /^backups\/\d{4}-\d{2}-\d{2}\.json$/.test(b.pathname) && b.pathname.slice(8, 18) < cutoff).map((b) => b.url);
-  if (old.length) await del(old);
-  return { file: `backups/${day}.json`, kept: r.blobs.length - old.length, pruned: old.length };
-}
+const backup = (day) => backupDB(day);
 
 export default async function handler(req, res) {
   const secret = process.env.CRON_SECRET;
@@ -90,7 +78,7 @@ export default async function handler(req, res) {
     u.backup = out.backup;
     rec.usage_done = true;
     if (u.store && u.store.bytes > 0.8e9) notes.push({ level: 'warn', title: 'المخزن قارب حد الخطة المجانية', body: `${(u.store.bytes / 1e9).toFixed(2)} GB من 1 GB` });
-    if (u.db_writes_month > 1200) notes.push({ level: 'warn', title: 'عمليات الكتابة في المخزن تقترب من الحد المجاني', body: `${u.db_writes_month} كتابة في قاعدة البيانات هذا الشهر (الحد المجاني لكل العمليات المتقدمة 2000)` });
+    if (u.db_writes_month > 60000) notes.push({ level: 'warn', title: 'عمليات الكتابة في المخزن تقترب من الحد المجاني', body: `${u.db_writes_month} كتابة في قاعدة البيانات هذا الشهر ` });
     out.usage = u;
   }
   await updateDB((db) => {

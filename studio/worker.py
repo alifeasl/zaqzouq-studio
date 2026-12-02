@@ -166,6 +166,19 @@ class Link:
         """Upload a file to the private store with a presigned PUT from the control room."""
         if not self.enabled:
             return None
+        LIMIT = 50 * 1024 * 1024  # free Supabase plan: 50 MB per file
+        if os.path.getsize(path) > LIMIT - (1 << 20) and content_type == "video/mp4":
+            # shrink to fit (same picture, stronger compression) rather than lose the file
+            small = path[:-4] + ".fit.mp4"
+            for crf in (24, 27, 30):
+                subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", path, "-c:v", "libx264", "-preset", "veryfast", "-crf", str(crf),
+                                "-pix_fmt", "yuv420p", "-c:a", "copy", "-movflags", "+faststart", small], check=True)
+                if os.path.getsize(small) < LIMIT - (1 << 20):
+                    break
+            self.event("dev", "fix", f"ضُغط {os.path.basename(path)} إلى {os.path.getsize(small) / 1e6:.1f} MB ليناسب حد 50 MB للملف")
+            path = small
+        if os.path.getsize(path) > LIMIT:
+            raise RuntimeError(f"{os.path.basename(path)} is {os.path.getsize(path) / 1e6:.1f} MB, over the 50 MB per-file limit")
         data = open(path, "rb").read()
         tried = []
         # the store checks the declared type against the file; text formats get a few accepted spellings

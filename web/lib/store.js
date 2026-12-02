@@ -1,45 +1,65 @@
-// Private Vercel Blob as the control room's durable store. Nothing here is public: media are served by short-lived presigned URLs.
-import { put, get, head, issueSignedToken, presignUrl } from '@vercel/blob';
+// The control room's durable store: a free Supabase project (Postgres + private Storage), reached over its REST API
+// with the service key, which lives only in this server's environment. Media are served by short-lived signed URLs.
+// (Moved from Vercel Blob after its free monthly operation quota suspended the store on 2026-12-02.)
 import crypto from 'node:crypto';
 
-const ACCESS = 'private';
-
-export async function readJSON(pathname, fallback) {
-  try {
-    const r = await get(pathname, { access: ACCESS, useCache: false });
-    if (!r) return fallback;
-    const txt = await new Response(r.stream).text();
-    return JSON.parse(txt);
-  } catch (e) {
-    if (String(e && e.name).includes('NotFound') || String(e).includes('not found')) return fallback;
-    throw e;
+const SB = () => (process.env.SUPABASE_URL || '').replace(/\/$/, '');
+const KEY = () => process.env.SUPABASE_SERVICE_KEY || '';
+export const BUCKET = 'zaqzouq';
+function hdr(extra = {}) { return { apikey: KEY(), Authorization: `Bearer ${KEY()}`, ...extra }; }
+async function sb(path, opts = {}) {
+  const r = await fetch(SB() + path, { ...opts, headers: hdr(opts.headers || {}) });
+  if (!r.ok) {
+    const t = await r.text().catch(() => '');
+    const e = new Error(`supabase ${r.status}: ${t.slice(0, 300)}`); e.status = r.status; e.body = t; throw e;
   }
+  const ct = r.headers.get('content-type') || '';
+  return ct.includes('json') ? r.json() : r.text();
+}
+const encPath = (p) => p.split('/').map(encodeURIComponent).join('/');
+
+// ---------- key/value rows (the database document, daily logs, backups) ----------
+export async function kvGet(key, select = 'value,rev') {
+  const rows = await sb(`/rest/v1/zq_kv?key=eq.${encodeURIComponent(key)}&select=${select}`);
+  return rows[0] || null;
+}
+export async function readJSON(key, fallback) { const r = await kvGet(key); return r ? r.value : fallback; }
+export async function writeJSON(key, value) {
+  await sb('/rest/v1/zq_kv?on_conflict=key', { method: 'POST', headers: { 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates,return=minimal' },
+    body: JSON.stringify({ key, value, updated_at: new Date().toISOString() }) });
 }
 
-export async function writeJSON(pathname, data) {
-  await put(pathname, JSON.stringify(data), { access: ACCESS, addRandomSuffix: false, allowOverwrite: true,
-    contentType: 'application/json', cacheControlMaxAge: 0 });
-}
-
-// One store-wide read token, cached per instance; every media URL is then presigned locally (no API call per file).
-let readTok = null, readTokUntil = 0;
+// ---------- media: signed URLs ----------
 export async function signedGet(pathname, hours = 6) {
-  const need = Date.now() + hours * 3600e3;
-  if (!readTok || readTokUntil < need + 600e3) {
-    readTokUntil = Date.now() + 12 * 3600e3;
-    readTok = await issueSignedToken({ operations: ['get', 'head'], validUntil: readTokUntil });
+  const j = await sb(`/storage/v1/object/sign/${BUCKET}/${encPath(pathname)}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ expiresIn: Math.round(hours * 3600) }) });
+  return SB() + '/storage/v1' + j.signedURL;
+}
+// many URLs in one request (the page signs every media file it lists)
+export async function signMany(paths, hours = 6) {
+  if (!paths.length) return {};
+  const j = await sb(`/storage/v1/object/sign/${BUCKET}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ expiresIn: Math.round(hours * 3600), paths }) });
+  const out = {};
+  for (const x of j) if (x.signedURL && !x.error) out[x.path] = SB() + '/storage/v1' + x.signedURL;
+  return out;
+}
+export async function signedPut(pathname) {
+  const j = await sb(`/storage/v1/object/upload/sign/${BUCKET}/${encPath(pathname)}`, { method: 'POST', headers: { 'x-upsert': 'true' } });
+  return SB() + '/storage/v1' + j.url;
+}
+export async function listPrefix(prefix) {
+  const dir = prefix.replace(/\/$/, '');
+  const items = []; let offset = 0;
+  for (;;) {
+    const j = await sb(`/storage/v1/object/list/${BUCKET}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prefix: dir, limit: 1000, offset }) });
+    items.push(...j.filter((x) => x.id).map((x) => ({ pathname: `${dir}/${x.name}`, size: (x.metadata && x.metadata.size) || 0, uploadedAt: x.updated_at || x.created_at })));
+    if (j.length < 1000) break; offset += 1000;
   }
-  const { presignedUrl } = await presignUrl(readTok, { operation: 'get', pathname, validUntil: need, access: ACCESS });
-  return presignedUrl;
+  return items;
 }
-
-export async function signedPut(pathname, contentType, maxBytes = 500e6) {
-  const validUntil = Date.now() + 3600e3;
-  const tok = await issueSignedToken({ pathname, operations: ['put'], validUntil, maximumSizeInBytes: maxBytes });
-  const { presignedUrl } = await presignUrl(tok, { operation: 'put', pathname, validUntil, access: ACCESS,
-    allowOverwrite: true, addRandomSuffix: false, allowedContentTypes: [contentType] });
-  return presignedUrl;
+export async function exists(pathname) {
+  try { await signedGet(pathname, 0.05); return true; } catch (e) { if (e.status === 400 || e.status === 404) return false; throw e; }
 }
+export async function storageUsage() { return sb('/rest/v1/rpc/zq_storage_usage', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }); }
 
 // ---------- auth ----------
 const SECRET = () => process.env.SESSION_SECRET || '';
@@ -107,63 +127,54 @@ export const nowIso = () => new Date().toISOString().replace(/\.\d+Z$/, 'Z');
 // ---------- state shape ----------
 export const P = {
   run: 'state/run.json', control: 'state/control.json', requests: 'state/requests.json', media: 'state/media.json',
-  projects: 'state/projects.json', logs: (d) => `state/logs/${d}.json`, catalog: (n) => `state/catalog/${n}.json`,
+  projects: 'state/projects.json', logs: (d) => `log:${d}`, catalog: (n) => `state/catalog/${n}.json`,
   done: 'state/done.json', ai: 'state/ai_tasks.json', notify: 'state/notifications.json', usage: 'state/usage.json',
   watchdog: 'state/watchdog.json',
 };
 export const CATALOGS = ['agents', 'targets', 'sfx', 'videos', 'channel', 'traffic', 'files', 'tools', 'performance'];
 
-// ---------- the control-room database: ONE private JSON document ----------
-// Vercel Blob's free tier counts every put/list as an "advanced operation" (2,000 a month) and every uncached read
-// as a "simple operation" (10,000 a month). Keeping all small state in one document makes each update one write
-// and each dashboard refresh one read. Media files stay as separate blobs.
-export const DB = 'state/db.json';
-const EMPTY = () => ({ v: 1, run: {}, control: {}, requests: [], media: [], projects: {}, done: [], ai: [], notify: [], recent: [],
+// ---------- the control-room database: ONE JSON document in Postgres (row key 'db') ----------
+// Updates are optimistic: the row's rev must still match, otherwise another writer got there first and we retry.
+// A daily write budget in the document itself stops runaway writes long before any free-plan limit.
+export const DB = 'db';
+const DAILY_WRITE_CAP = 4000;
+const EMPTY = () => ({ v: 2, run: {}, control: {}, requests: [], media: [], projects: {}, done: [], ai: [], notify: [], recent: [],
   catalog: {}, seeded: null, watchdog: { days: {} }, usage: [], ops: {} });
-let memo = null; // { db, etag, at }
-async function migrate() {
-  // first use: fold the older one-file-per-thing layout into the document (reads only, once)
-  const db = EMPTY();
-  const day = new Date().toISOString().slice(0, 10);
-  const [run, control, req, media, projects, done, ai, notes, seeded, log, ...cats] = await Promise.all([
-    readJSON(P.run, {}), readJSON(P.control, {}), readJSON(P.requests, { items: [] }), readJSON(P.media, { items: [] }),
-    readJSON(P.projects, {}), readJSON(P.done, { slugs: [] }), readJSON(P.ai, { items: [] }), readJSON(P.notify, { items: [] }),
-    readJSON('state/seeded.json', null), readJSON(P.logs(day), { items: [] }), ...CATALOGS.map((c) => readJSON(P.catalog(c), null))]);
-  Object.assign(db, { run, control, requests: req.items, media: media.items, projects, done: done.slugs, ai: ai.items, notify: notes.items,
-    seeded: seeded ? seeded.at || true : null, recent: log.items.slice(-300) });
-  CATALOGS.forEach((c, i) => { if (cats[i]) db.catalog[c] = cats[i]; });
-  return db;
-}
+let memo = null; // { db, rev, at }
 export async function loadDB(maxAgeMs = 0) {
   if (memo && Date.now() - memo.at < maxAgeMs) return memo.db;
-  const r = await get(DB, { access: ACCESS, useCache: false, ...(memo ? { ifNoneMatch: memo.etag } : {}) });
-  if (r && r.statusCode === 304 && memo) { memo.at = Date.now(); return memo.db; }
-  if (!r) { const db = await migrate(); memo = { db, etag: null, at: Date.now() }; return db; }
-  const db = { ...EMPTY(), ...JSON.parse(await new Response(r.stream).text()) };
-  memo = { db, etag: r.blob.etag, at: Date.now() };
+  const row = await kvGet(DB);
+  const db = { ...EMPTY(), ...(row ? row.value : {}) };
+  memo = { db, rev: row ? Number(row.rev) : null, at: Date.now() };
   return db;
 }
-// read-modify-write with an etag check, so the worker and the dashboard never overwrite each other's changes
+// only the parts the live view needs (keeps database egress small)
+export async function loadLive() {
+  const row = await kvGet(DB, 'run:value->run,control:value->control,requests:value->requests,recent:value->recent,notify:value->notify,watchdog:value->watchdog');
+  return row || {};
+}
 export async function updateDB(fn) {
-  for (let i = 0; i < 6; i++) {
-    // The version tag comes from head() (the form put's ifMatch expects), taken BEFORE the data is read:
-    // if another write lands in between, our tag is older than the data and the conditional write retries.
-    let etag = null;
-    try { etag = (await head(DB)).etag || null; } catch (e) { if (!/not.?found/i.test(String(e && (e.name + e.message)))) throw e; }
-    const base = await loadDB(0);
-    const db = structuredClone(base); // each attempt edits its own copy, so a retry never repeats another write's changes
+  for (let i = 0; i < 8; i++) {
+    const row = await kvGet(DB);
+    const db = { ...EMPTY(), ...(row ? row.value : {}) };
+    const rev = row ? Number(row.rev) : null;
+    const day = new Date().toISOString().slice(0, 10), month = day.slice(0, 7);
+    db.ops = db.ops || {};
+    if ((db.ops[day] || 0) >= DAILY_WRITE_CAP) throw new Error('daily write budget reached; writes resume tomorrow');
     const out = await fn(db);
-    db.ops = db.ops || {}; const m = new Date().toISOString().slice(0, 7); db.ops[m] = (db.ops[m] || 0) + 1; // our own write counter
-    try {
-      const r = await put(DB, JSON.stringify(db), { access: ACCESS, addRandomSuffix: false, allowOverwrite: true,
-        contentType: 'application/json', cacheControlMaxAge: 0, ...(etag ? { ifMatch: etag } : {}) });
-      memo = { db, etag: r.etag, at: Date.now() };
-      return out;
-    } catch (e) {
-      memo = null;
-      if (!/precondition|412/i.test(String(e && (e.name + ' ' + e.message)))) throw e;
-      await new Promise((r) => setTimeout(r, 150 + Math.random() * 400));
+    db.ops[month] = (db.ops[month] || 0) + 1; db.ops[day] = (db.ops[day] || 0) + 1;
+    for (const k of Object.keys(db.ops)) if (k.length === 10 && k < new Date(Date.now() - 14 * 864e5).toISOString().slice(0, 10)) delete db.ops[k];
+    if (rev === null) {
+      try {
+        await sb('/rest/v1/zq_kv', { method: 'POST', headers: { 'Content-Type': 'application/json', Prefer: 'return=minimal' }, body: JSON.stringify({ key: DB, value: db, rev: 1 }) });
+        memo = { db, rev: 1, at: Date.now() }; return out;
+      } catch (e) { if (e.status !== 409) throw e; }
+    } else {
+      const upd = await sb(`/rest/v1/zq_kv?key=eq.${DB}&rev=eq.${rev}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json', Prefer: 'return=representation' },
+        body: JSON.stringify({ value: db, rev: rev + 1, updated_at: new Date().toISOString() }) });
+      if (Array.isArray(upd) && upd.length === 1) { memo = { db, rev: rev + 1, at: Date.now() }; return out; }
     }
+    await new Promise((r) => setTimeout(r, 100 + Math.random() * 300 * (i + 1)));
   }
   throw new Error('database busy, try again');
 }
@@ -173,3 +184,10 @@ export function note(db, n) {
   db.notify = db.notify.slice(0, 100);
 }
 export async function addNotes(items) { await updateDB((db) => { items.forEach((n) => note(db, n)); }); }
+export async function backupDB(day) {
+  const row = await kvGet(DB);
+  if (row) await writeJSON(`backup:${day}`, row.value);
+  const cutoff = new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10);
+  await sb(`/rest/v1/zq_kv?key=like.backup:*&key=lt.backup:${cutoff}`, { method: 'DELETE', headers: { Prefer: 'return=minimal' } });
+  return { key: `backup:${day}` };
+}
