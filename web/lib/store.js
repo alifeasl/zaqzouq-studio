@@ -145,9 +145,10 @@ export async function loadDB(maxAgeMs = 0) {
 }
 // read-modify-write with an etag check, so the worker and the dashboard never overwrite each other's changes
 export async function updateDB(fn) {
-  for (let i = 0; i < 5; i++) {
-    const db = await loadDB(0);
+  for (let i = 0; i < 6; i++) {
+    await loadDB(0);
     const etag = memo.etag;
+    const db = structuredClone(memo.db); // each attempt edits its own copy, so a retry never repeats another write's changes
     const out = await fn(db);
     db.ops = db.ops || {}; const m = new Date().toISOString().slice(0, 7); db.ops[m] = (db.ops[m] || 0) + 1; // our own write counter
     try {
