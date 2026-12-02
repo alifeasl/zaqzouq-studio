@@ -48,7 +48,7 @@ def build(ep, video_in, video_out, workdir, log=None):
     cues, used = resolve(ep, lib, log)
     dips = [c["t"] + 0.25 for c in cues if c["label"] == "BONK"]
     stems, mix = AP.render(cues, lib, ep.dur, workdir, dips=dips)
-    final = AP.master(mix)
+    final = AP.master(mix, tp_limit=-1.6)  # AAC encoding adds ~0.3-0.5 dB of peak; leave room so the delivered file stays <= -1 dBTP
     stem_dir = os.path.join(workdir, "stems")
     os.makedirs(stem_dir, exist_ok=True)
     for k, v in stems.items():
@@ -71,5 +71,5 @@ def cut_short_audio(master_wav, t0, t1, out_wav):
     f = int(0.25 * sr)
     seg_[:f] *= np.linspace(0, 1, f)[:, None]
     seg_[-f * 3:] *= np.linspace(1, 0, f * 3)[:, None]
-    sf.write(out_wav, AP.master(seg_).astype(np.float32), sr, subtype="PCM_24")
+    sf.write(out_wav, AP.master(seg_, tp_limit=-1.6).astype(np.float32), sr, subtype="PCM_24")
     return out_wav

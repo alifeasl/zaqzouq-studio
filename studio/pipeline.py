@@ -34,6 +34,9 @@ class Paused(Exception):
     pass
 
 
+AUDIO_V = 2  # 2: -1.6 dBTP master ceiling so the AAC file stays under -1 dBTP
+
+
 class Runner:
     def __init__(self, W, L, spec, spec_path, control, reset=(), scene=None):
         self.W, self.L, self.spec = W, L, spec
@@ -48,8 +51,16 @@ class Runner:
         self.st.setdefault("stored", {})
         if not remote and L.enabled and not local:
             self._recover()
-        for k in reset:
+        # self-healing: a failed QC that names a stage to redo (e.g. loudness -> sound) is fixed by redoing only that stage and what follows
+        heal = tuple(self.st.pop("heal", ()) or ())
+        # mastering version: when the sound chain changes, stored audio made with the old chain is redone once (picture is kept)
+        if self.st["stages"].get("sound") and self.st.get("audio_v", 1) != AUDIO_V:
+            heal = tuple(dict.fromkeys(heal + ("sound", "short1", "short2", "qc")))
+        self.st["audio_v"] = AUDIO_V
+        for k in tuple(reset) + heal:
             self.st["stages"].pop(k, None)
+        if heal:
+            L.event("dev", "fix", f"إصلاح ذاتي: إعادة المراحل {', '.join(heal)} فقط بعد فشل الفحص السابق")
         self.st.update(spec=os.path.basename(spec_path), title_ar=spec["title_ar"], title_en=spec["title_en"])
         self.control = control
         self.scene = scene  # index of one beat to re-render and splice in (rerender_scene)
@@ -262,6 +273,8 @@ class Runner:
                 self.st["creative_summary"] = dict(ok=cr["ok"], score=cr["score"], notes=cr["notes"])
                 if not (ok_all and cr["ok"]):
                     self.st["stages"]["qc"] = "failed"
+                    if any(not r.get("loudness_ok", True) for r in results.values()):
+                        self.st["heal"] = ["sound", "short1", "short2", "qc"]
                     for o in OUTPUTS["qc"]:
                         self.store(o)
                     self.save()
