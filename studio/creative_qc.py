@@ -58,6 +58,37 @@ def motion_curve(video, fps_out=12, width=320):
     return np.array(vals), src_fps / step
 
 
+IMPACT_WORDS = ("hop", "land", "pop", "BONK", "kick", "item", "impact", "spring")
+
+
+def motion_peaks(video):
+    """Times (s) of motion peaks in the rendered picture, found the same way the sync check finds them."""
+    from scipy.signal import find_peaks
+    m, fps = motion_curve(video)
+    pk, _ = find_peaks(m, distance=2, prominence=max(0.2, float(np.percentile(m, 60)) * 0.3))
+    return pk / fps
+
+
+def snap_cues_to_motion(ep, picture, window=0.18):
+    """Sound follows picture: move each impact-type cue (hop, land, pop, bonk, item...) onto the nearest real motion
+    peak of the rendered picture if one is within `window` seconds. Returns (moved, impact_cues)."""
+    peaks = motion_peaks(picture)
+    moved = n = 0
+    if not len(peaks):
+        return 0, 0
+    for c in ep.cues:
+        tag = (c.get("label") or "") + (c.get("kind") or "")
+        if not any(w in tag for w in IMPACT_WORDS):
+            continue
+        n += 1
+        i = int(np.argmin(np.abs(peaks - c["t"])))
+        d = float(peaks[i] - c["t"])
+        if 0.005 < abs(d) <= window:
+            c["t"] = round(float(peaks[i]), 3)
+            moved += 1
+    return moved, n
+
+
 def review(ep, spec, video, cues, workdir):
     checks = []
 
@@ -101,7 +132,7 @@ def review(ep, spec, video, cues, workdir):
     from scipy.signal import find_peaks
     pk, _ = find_peaks(m, distance=2, prominence=max(0.2, float(np.percentile(m, 60)) * 0.3))
     peaks_t = pk / fps
-    hits = [c for c in cues if any(w in (c.get("label") or "") + c.get("sid", "") for w in ("hop", "land", "pop", "BONK", "kick", "item", "impact", "spring"))]
+    hits = [c for c in cues if any(w in (c.get("label") or "") + c.get("sid", "") for w in IMPACT_WORDS)]
     if hits and len(peaks_t):
         d = np.array([np.min(np.abs(peaks_t - c["t"])) for c in hits])
         share = float(np.mean(d <= 0.12))

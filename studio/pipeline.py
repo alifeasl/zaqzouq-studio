@@ -43,7 +43,7 @@ class Paused(Exception):
     pass
 
 
-AUDIO_V = 3  # 3: m4a before/after + stems + sound map; 2: 2: -1.6 dBTP master ceiling so the AAC file stays under -1 dBTP
+AUDIO_V = 4  # 4: impact cues snapped to motion peaks; 3: 3: m4a before/after + stems + sound map; 2: 2: -1.6 dBTP master ceiling so the AAC file stays under -1 dBTP
 
 
 class Runner:
@@ -223,6 +223,12 @@ class Runner:
                 self.need(f"{slug}_picture.mp4")
                 from sound_library import Library
                 L.event("sound", "search", f"بحث في مكتبة المؤثرات: {len(Library().cat)} صوتاً CC0", tool="catalog.json")
+                try:  # sound follows picture: snap impact effects onto the real motion peaks of the render
+                    import creative_qc as CQ
+                    moved, n = CQ.snap_cues_to_motion(ep, pic)
+                    L.event("sound", "fix", f"مزامنة المؤثرات مع الحركة الفعلية: نُقل {moved} من {n} مؤثر اصطدام/قفز إلى قمة الحركة الأقرب", tool="OpenCV motion peaks")
+                except Exception as e:
+                    L.event("sound", "error", "تعذّرت مزامنة المؤثرات مع الحركة (يُكمل بالتوقيت الأصلي)", detail=str(e)[:200])
                 r = EA.build(ep, pic, final, os.path.join(wd, "audio"), log=lambda m: L.event("sound", "search", m))
                 for sid, n in sorted(r["used"].items(), key=lambda x: -x[1]):
                     m = r["meta"][sid]
@@ -295,7 +301,8 @@ class Runner:
                                         for k, v in results.items()}
                 if not (ok_all and cr["ok"]):
                     self.st["stages"]["qc"] = "failed"
-                    if any(not r.get("loudness_ok", True) for r in results.values()):
+                    sync_failed = any(c["gate"] and not c["ok"] and "تزامن" in c["name"] for c in cr["checks"])
+                    if sync_failed or any(not r.get("loudness_ok", True) for r in results.values()):
                         self.st["heal"] = ["sound", "short1", "short2", "qc"]
                     for o in OUTPUTS["qc"]:
                         self.store(o)
