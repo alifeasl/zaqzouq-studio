@@ -6,7 +6,7 @@ name: produce
 on:
   push:                # a code update runs the engine once, so changes are tested on the real runner right away
     branches: [main]
-    paths: ["studio/**", ".github/workflows/produce.yml"]
+    paths: ["studio/**", ".github/workflows/produce.yml", "web/selftest/**"]
   schedule:
     - cron: "7,37 * * * *"   # twice an hour, off the busy top of the hour
   workflow_dispatch:
@@ -21,6 +21,24 @@ env:
   ZQ_SOUND_LIB: /home/runner/zaqzouq_sound_library
   ZQ_WORK: /home/runner/zq_work
 jobs:
+  youtube-check:
+    # YouTube link check (read-only) and, only when asked by a commit message, one PRIVATE test upload. No secret is printed.
+    if: contains(github.event.head_commit.message, '[yt-check]') || contains(github.event.head_commit.message, '[yt-upload-test]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions: { contents: read }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: youtube link check
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          UPLOAD: ${{ contains(github.event.head_commit.message, '[yt-upload-test]') }}
+        run: |
+          if [ "$UPLOAD" = "true" ]; then python studio/yt_check.py --upload-test; else python studio/yt_check.py; fi
   produce:
     runs-on: ubuntu-24.04
     timeout-minutes: 80
