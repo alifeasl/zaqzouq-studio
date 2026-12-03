@@ -420,8 +420,13 @@ def main():
     try:
         L.event("research", "search", "قراءة إحصائيات القناة", tool="YouTube Data API")
         import youtube as YT
+        stats = None
         if YT.configured():
-            stats = YT.channel_stats()
+            try:  # analytics are secondary: a refused read never stops production
+                stats = YT.channel_stats()
+            except Exception as e:
+                L.event("analyst", "error", "تعذّرت قراءة إحصائيات يوتيوب (الإنتاج مستمر)", detail=str(e)[:200] + " — التوكن يحتاج صلاحية youtube.force-ssl")
+        if stats:
             L.push(catalog=dict(channel=stats))
             L.event("analyst", "file", f"القناة: {stats['views']} مشاهدة · {stats['subscribers']} مشترك · {stats['public_videos']} فيديو")
             # learning loop: how each episode we published is doing, tied to the beat types it used
@@ -430,7 +435,7 @@ def main():
             except Exception as e:
                 L.event("analyst", "error", f"تعذّرت قراءة أداء الحلقات: {e}")
         else:
-            L.event("research", "stage", "لا توجد صلاحية يوتيوب بعد؛ تُستخدم آخر إحصائيات محفوظة")
+            L.event("research", "stage", "إحصائيات يوتيوب غير متاحة الآن؛ تُستخدم آخر إحصائيات محفوظة")
         L.push(catalog=dict(targets=dict(
             projects=[dict(id=x["slug"], label=x["title_ar"]) for x in (json.load(open(p, encoding="utf-8")) for p in sorted(glob.glob(os.path.join(HERE, "specs", "*.json"))))],
             scenes=[dict(id=f"{spec['slug']}#{i}", label=f"{i + 1}. {b['type']} ({spec['title_ar']})") for i, b in enumerate(spec["beats"])])))
