@@ -17,10 +17,22 @@ import youtube as YT  # noqa: E402
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 
+class ApiError(Exception):
+    pass
+
+
 def get(url, tok):
     req = urllib.request.Request(url, headers={"Authorization": "Bearer " + tok})
-    with urllib.request.urlopen(req, timeout=30) as r:
-        return json.loads(r.read())
+    try:
+        with urllib.request.urlopen(req, timeout=30) as r:
+            return json.loads(r.read())
+    except urllib.error.HTTPError as e:  # Google error bodies carry the reason, never a credential
+        try:
+            err = json.loads(e.read()).get("error", {})
+            reasons = ", ".join(x.get("reason", "") for x in err.get("errors", [])) or err.get("status", "")
+            raise ApiError(f"{e.code} {reasons}: {err.get('message', '')[:300]}")
+        except ValueError:
+            raise ApiError(f"{e.code}")
 
 
 def summary(lines):
@@ -47,7 +59,8 @@ def main():
     out.append("OK: OAuth refresh token works (a fresh access token was issued)")
     info = get("https://oauth2.googleapis.com/tokeninfo?access_token=" + urllib.parse.quote(tok), tok)
     scopes = info.get("scope", "").split()
-    out.append("scopes: " + ", ".join(s.rsplit("/", 1)[-1] for s in scopes))
+    out.append("scopes: " + (", ".join(s.rsplit("/", 1)[-1] for s in scopes) or "(none)"))
+    print("\n".join(out), flush=True)
     ch = get("https://www.googleapis.com/youtube/v3/channels?part=snippet,statistics,status&mine=true", tok)
     items = ch.get("items", [])
     if not items:
@@ -86,5 +99,21 @@ def main():
     return 0
 
 
+def run():
+    try:
+        return main()
+    except ApiError as e:
+        hint = ""
+        m = str(e)
+        if "accessNotConfigured" in m or "SERVICE_DISABLED" in m or "has not been used" in m:
+            hint = " -> enable 'YouTube Data API v3' in the same Google Cloud project as the OAuth client"
+        elif "insufficientPermissions" in m or "ACCESS_TOKEN_SCOPE_INSUFFICIENT" in m:
+            hint = " -> the refresh token lacks YouTube scopes; create it again with youtube.upload + youtube.force-ssl"
+        elif "quotaExceeded" in m:
+            hint = " -> daily API quota used up; retry tomorrow"
+        summary([f"FAIL: YouTube API refused: {m}{hint}"])
+        return 1
+
+
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(run())
