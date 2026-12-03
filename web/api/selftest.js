@@ -1,11 +1,11 @@
 // Acceptance self-test against the REAL store (owner login or the cron secret). Every check runs for real and reports
 // pass/fail with its measurement; nothing is assumed. Test files live under library/selftest/ and test rows under 'selftest:'.
 import crypto from 'node:crypto';
-import { isOwner, configured, kvGet, writeJSON, updateKey, insertRows, sb, signedPut, signMany, storageUsage, budget, requeueStuck, addNotes, nowIso } from '../lib/store.js';
+import { isOwner, isWorker, configured, kvGet, writeJSON, updateKey, insertRows, sb, signedPut, signMany, storageUsage, budget, requeueStuck, addNotes, nowIso } from '../lib/store.js';
 const sha = (buf) => crypto.createHash('sha256').update(buf).digest('hex');
 export default async function handler(req, res) {
   const cron = process.env.CRON_SECRET && req.headers.authorization === `Bearer ${process.env.CRON_SECRET}`;
-  if (!isOwner(req) && !cron) return res.status(401).json({ error: 'login required' });
+  if (!isOwner(req) && !cron && !(await isWorker(req))) return res.status(401).json({ error: 'login required' });
   const out = { at: nowIso(), checks: [] };
   const check = async (name, fn) => {
     const t0 = Date.now();

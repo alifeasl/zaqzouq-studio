@@ -39,6 +39,22 @@ jobs:
           UPLOAD: ${{ contains(github.event.head_commit.message, '[yt-upload-test]') }}
         run: |
           if [ "$UPLOAD" = "true" ]; then python studio/yt_check.py --upload-test; else python studio/yt_check.py; fi
+  selftest:
+    # acceptance self-test of the control room's real store, authenticated with this repository's OIDC token (no secret)
+    if: contains(github.event.head_commit.message, '[selftest]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions: { contents: read, id-token: write }
+    steps:
+      - name: run self-test
+        run: |
+          TOK=$(curl -s -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=zaqzouq-control" | python3 -c "import json,sys;print(json.load(sys.stdin)['value'])")
+          curl -s --max-time 120 -H "Authorization: Bearer $TOK" "$ZQ_API_URL/api/selftest" > st.json; cat st.json | python3 -c "
+          import json,sys
+          r=json.load(sys.stdin)
+          for c in r.get('checks',[]): print(('PASS ' if c['ok'] else 'FAIL ')+c['name']+' — '+str(c['detail'])+' ('+str(c['ms'])+' ms)')
+          print('ALL OK' if r.get('ok') else 'NOT OK: '+str(r.get('error','')))
+          sys.exit(0 if r.get('ok') else 1)"
   produce:
     runs-on: ubuntu-24.04
     timeout-minutes: 80
