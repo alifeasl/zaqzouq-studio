@@ -329,6 +329,12 @@ class Runner:
         if not YT.configured():
             L.event("pub", "stage", "لا توجد صلاحية يوتيوب (OAuth) بعد؛ الحلقة جاهزة ومحفوظة بانتظار المصادقة")
             return None
+        ok, why = YT.verify_channel()  # never upload unless the token provably belongs to the Zaqzouq channel
+        if not ok:
+            L.event("pub", "error", "لم يُرفع شيء: تعذّر التحقق من أن الحساب هو قناة زقزوق", detail=why)
+            L.push(notify=[dict(level="warn", title="النشر متوقف: قناة يوتيوب غير مؤكدة", body=why[:300], slug=slug)])
+            return None
+        L.event("pub", "stage", "قناة يوتيوب مؤكدة: " + why)
         files = [self.need(n) for n in (f"{slug}.mp4", f"{slug}_thumb.jpg", "meta.json")]
         srts = []
         for n in (f"{slug}.ar.srt", f"{slug}.en.srt"):

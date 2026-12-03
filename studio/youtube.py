@@ -53,6 +53,22 @@ def video_stats(ids):
     return out
 
 
+def verify_channel():
+    """(ok, message): the token must provably control the Zaqzouq channel before anything is uploaded.
+    Needs a read scope (youtube.force-ssl or youtube.readonly); an upload-only token cannot prove which channel it is."""
+    try:
+        tok = _token()
+        j, _ = _req("GET", "https://www.googleapis.com/youtube/v3/channels?part=snippet&mine=true", tok)
+    except Exception as e:
+        return False, f"cannot verify the channel ({str(e)[:160]}); the token needs the youtube.force-ssl scope"
+    items = j.get("items", [])
+    if not items:
+        return False, "the token controls no YouTube channel"
+    if items[0]["id"] != CH:
+        return False, f"the token belongs to another channel ({items[0]['snippet']['title']}), not Zaqzouq"
+    return True, f"verified: {items[0]['snippet']['title']} ({CH})"
+
+
 def upload(video, meta, thumb=None, srts=(), log=print):
     tok = _token()
     body = dict(snippet=dict(title=meta["title"][:100], description=meta["description"][:4900], tags=meta.get("tags", [])[:30],
