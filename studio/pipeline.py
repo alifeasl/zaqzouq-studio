@@ -58,6 +58,15 @@ class Runner:
         remote = L.get_json(self.prefix + "state.json") if L.enabled else None
         self.st = self._newer(local, remote) or dict(slug=self.slug, stages={}, stored={}, started_at=W.now())
         self.st.setdefault("stored", {})
+        # uploads made outside the engine (owner's verified YouTube connection) are recorded in published.json so no run uploads them again
+        try:
+            reg = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "published.json"), encoding="utf-8"))
+            rec = reg.get(self.slug)
+            if rec and not self.st.get("youtube_id"):
+                self.st["youtube_id"] = rec["youtube_id"]
+                self.st["stages"]["publish"] = "done"
+        except FileNotFoundError:
+            pass
         if not remote and L.enabled and not local:
             self._recover()
         # self-healing: a failed QC that names a stage to redo (e.g. loudness -> sound) is fixed by redoing only that stage and what follows
