@@ -21,7 +21,7 @@ ZAQ = dict(body=hexc("#FFD93B"), body_sh=hexc("#F5B90F"), body_hi=hexc("#FFF2A8"
 
 KID_DEFAULT = dict(bob=0.0, squash=1.0, lean=0.0, head_tilt=0.0, blink=0.0, look=(0.0, 0.0), mood="happy",
                    mouth_open=0.0, mouth_shape="smile", arm_l=0.15, arm_r=0.15, leg_l=0.0, leg_r=0.0,
-                   facing=1, hair_sway=0.0, brows=0.0)
+                   facing=1, hair_sway=0.0, brows=0.0, brow_tilt=0.0)
 
 
 def _limb(ctx, x0, y0, ang, length, width, color, outline_w, side, tip_color=None, tip_r=0.0, upper_frac=1.0,
@@ -212,9 +212,13 @@ def draw_kid(ctx, who, x, y, scale, pose, t=0.0):
     brow_up = p["brows"] * 8 + (10 if p["mood"] == "surprised" else 0)
     for s in (-1, 1):
         eye(ctx, s * ex_off, ey_off, 17, 21, pal["iris"], p["blink"], p["look"], p["mood"])
-        ctx.move_to(s * ex_off - 12, ey_off - 30 - brow_up + (4 if s * p["brows"] < -0.5 else 0))
-        ctx.curve_to(s * ex_off - 4, ey_off - 36 - brow_up, s * ex_off + 4, ey_off - 36 - brow_up,
-                     s * ex_off + 12, ey_off - 31 - brow_up)
+        bt = p["brow_tilt"] * 9  # worry: inner ends up, outer ends down
+        y_l = ey_off - 30 - brow_up + (4 if s * p["brows"] < -0.5 else 0) + (bt * 0.5 if s < 0 else -bt)
+        y_r = ey_off - 31 - brow_up + (-bt if s < 0 else bt * 0.5)
+        ctx.move_to(s * ex_off - 12, y_l)
+        ctx.curve_to(s * ex_off - 4, ey_off - 36 - brow_up + (y_l - (ey_off - 30 - brow_up)) * 0.6,
+                     s * ex_off + 4, ey_off - 36 - brow_up + (y_r - (ey_off - 31 - brow_up)) * 0.6,
+                     s * ex_off + 12, y_r)
         ctx.set_source_rgb(*pal["hair"])
         ctx.set_line_width(4)
         ctx.stroke()
@@ -266,7 +270,7 @@ def draw_kid(ctx, who, x, y, scale, pose, t=0.0):
 
 
 ZAQ_DEFAULT = dict(bob=0.0, squash=1.0, lean=0.0, blink=0.0, look=(0.0, 0.0), mood="happy", beak_open=0.0,
-                   wing_l=0.2, wing_r=0.2, facing=1, tuft=0.0, scarf_wave=0.0, feet=0.0, flat=0.0)
+                   wing_l=0.2, wing_r=0.2, facing=1, tuft=0.0, scarf_wave=0.0, feet=0.0, flat=0.0, tail=0.0, tail_wag=0.0, sad=0.0)
 
 
 def draw_zaqzouq(ctx, x, y, scale, pose, t=0.0):
@@ -301,6 +305,21 @@ def draw_zaqzouq(ctx, x, y, scale, pose, t=0.0):
     ctx.scale(1 / math.sqrt(sq), sq)
     ctx.rotate(p["lean"])
     cy = -58
+    if p["tail"] > 0:  # small tail feathers on the back (episodes that need them set tail > 0)
+        ctx.save()
+        ctx.translate(-50, cy + 26)
+        ctx.rotate(-0.35 + p["tail_wag"])
+        ctx.scale(p["tail"], p["tail"])
+        for a, h in ((-0.55, 26), (-0.1, 32), (0.35, 24)):
+            ctx.save()
+            ctx.rotate(-math.pi / 2 - 0.9 + a)
+            ctx.move_to(0, -6)
+            ctx.curve_to(h * 0.5, -10, h, -4, h, 0)
+            ctx.curve_to(h, 4, h * 0.5, 10, 0, 6)
+            ctx.close_path()
+            fill_stroke(ctx, ZAQ["body_sh"], 3)
+            ctx.restore()
+        ctx.restore()
     # wings behind body edges
     for s, ang in ((-1, p["wing_l"]), (1, p["wing_r"])):
         ctx.save()
@@ -343,6 +362,15 @@ def draw_zaqzouq(ctx, x, y, scale, pose, t=0.0):
     for s in (-1, 1):
         eye(ctx, s * 21, cy - 14, 13, 17, ZAQ["iris"], p["blink"], p["look"], p["mood"], lw=3.2)
         blush(ctx, s * 38, cy + 6, 11)
+    if p["sad"] > 0.02:  # worried brows: inner ends lifted
+        k = p["sad"]
+        for s in (-1, 1):
+            ctx.move_to(s * 34, cy - 33 + 4 * k)
+            ctx.curve_to(s * 27, cy - 36, s * 17, cy - 40 - 8 * k, s * 9, cy - 40 - 14 * k)
+            ctx.set_source_rgba(*OUT, min(1, k * 2))
+            ctx.set_line_width(3.6)
+            ctx.set_line_cap(1)
+            ctx.stroke()
     bo = p["beak_open"]
     ctx.move_to(-10, cy + 2)
     ctx.line_to(10, cy + 2)

@@ -199,6 +199,12 @@ def mouth(ctx, x, y, w, open_amt=0.0, shape="smile", lw=3.5):
         r = w * (0.22 + 0.18 * open_amt)
         ellipse(ctx, x, y + r * 0.3, r * 0.8, r)
         fill_stroke(ctx, (0.55, 0.12, 0.15), lw)
+    elif shape == "frown":
+        ctx.move_to(x - w * 0.38, y + w * 0.16)
+        ctx.curve_to(x - w * 0.15, y - w * 0.1, x + w * 0.15, y - w * 0.1, x + w * 0.38, y + w * 0.16)
+        ctx.set_source_rgb(*OUT)
+        ctx.set_line_width(lw)
+        ctx.stroke()
     elif shape == "flat":
         ctx.move_to(x - w * 0.35, y)
         ctx.line_to(x + w * 0.35, y)
