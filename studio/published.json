@@ -1,4 +1,26 @@
 {
- "count-with-zaqzouq": {"youtube_id": "RRJ5pwSju1E", "channel_id": "UCv-CEBh4qrO7xo8V6rFFO0A", "privacy": "private", "uploaded_at": "2026-12-03", "via": "zapier-youtube (channel verified)", "note": "private upload test; processed OK, 2:04 HD"},
- "say-thank-you": {"youtube_id": "Rl6TqSnh8Ew", "channel_id": "UCv-CEBh4qrO7xo8V6rFFO0A", "privacy": "public", "uploaded_at": "2026-12-03", "via": "zapier-youtube (channel verified)", "note": "processed OK, 2:27, made for kids"}
+ "count-with-zaqzouq": {
+  "youtube_id": "RRJ5pwSju1E",
+  "channel_id": "UCv-CEBh4qrO7xo8V6rFFO0A",
+  "privacy": "private",
+  "uploaded_at": "2026-12-03",
+  "via": "zapier-youtube (channel verified)",
+  "note": "private upload test; processed OK, 2:04 HD"
+ },
+ "say-thank-you": {
+  "youtube_id": "Rl6TqSnh8Ew",
+  "channel_id": "UCv-CEBh4qrO7xo8V6rFFO0A",
+  "privacy": "public",
+  "uploaded_at": "2026-12-03",
+  "via": "zapier-youtube (channel verified)",
+  "note": "processed OK, 2:27, made for kids"
+ },
+ "say-sorry": {
+  "youtube_id": "QnWGr9KRoIw",
+  "channel_id": "UCv-CEBh4qrO7xo8V6rFFO0A",
+  "privacy": "public",
+  "uploaded_at": "2026-12-07",
+  "via": "zapier-youtube (channel verified)",
+  "note": "processed OK, 0:54 HD, made for kids, playlist PLTKVJn6rgZaI; voices are temporary Piper TTS"
+ }
 }
