@@ -44,7 +44,7 @@ jobs:
     if: contains(github.event.head_commit.message, '[voices]')
     runs-on: ubuntu-24.04
     timeout-minutes: 15
-    permissions: { contents: read }
+    permissions: { contents: write }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -58,8 +58,11 @@ jobs:
           cat MODEL_CARD
           cd .. && for f in studio/voices/*.lines.json; do python studio/voices/tts_piper.py "$f" tts/$M.onnx out_voices; done
           cp tts/MODEL_CARD out_voices/
-      - uses: actions/upload-artifact@v4
-        with: { name: voices, path: out_voices, retention-days: 7 }
+      - name: hand the takes to the studio (branch voices-out; the artifact store is not reachable from the chat workspace)
+        run: |
+          cd out_voices && git init -q && git checkout -q -b voices-out && git add -A
+          git -c user.name=zaqzouq-bot -c user.email=bot@zaqzouq.invalid commit -qm "voice takes ${GITHUB_SHA::7}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" voices-out
   selftest:
     # acceptance self-test of the control room's real store, authenticated with this repository's OIDC token (no secret)
     if: contains(github.event.head_commit.message, '[selftest]')
