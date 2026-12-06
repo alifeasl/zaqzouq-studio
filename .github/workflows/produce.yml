@@ -39,6 +39,27 @@ jobs:
           UPLOAD: ${{ contains(github.event.head_commit.message, '[yt-upload-test]') }}
         run: |
           if [ "$UPLOAD" = "true" ]; then python studio/yt_check.py --upload-test; else python studio/yt_check.py; fi
+  voices:
+    # dialogue voices for a new episode (offline Piper TTS; model fetched on the runner). Only when a commit asks with [voices].
+    if: contains(github.event.head_commit.message, '[voices]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions: { contents: read }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: synthesize
+        run: |
+          pip install -q piper-tts==1.9.0
+          M=ar_JO-kareem-medium; B=https://huggingface.co/rhasspy/piper-voices/resolve/main/ar/ar_JO/kareem/medium
+          mkdir -p tts && cd tts
+          curl -sSfL -o $M.onnx $B/$M.onnx && curl -sSfL -o $M.onnx.json $B/$M.onnx.json && curl -sSfL -o MODEL_CARD $B/MODEL_CARD
+          cat MODEL_CARD
+          cd .. && for f in studio/voices/*.lines.json; do python studio/voices/tts_piper.py "$f" tts/$M.onnx out_voices; done
+          cp tts/MODEL_CARD out_voices/
+      - uses: actions/upload-artifact@v4
+        with: { name: voices, path: out_voices, retention-days: 7 }
   selftest:
     # acceptance self-test of the control room's real store, authenticated with this repository's OIDC token (no secret)
     if: contains(github.event.head_commit.message, '[selftest]')

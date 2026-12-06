@@ -233,7 +233,6 @@ class Runner:
                 from sound_library import Library
                 L.event("sound", "search", f"بحث في مكتبة المؤثرات: {len(Library().cat)} صوتاً CC0", tool="catalog.json")
                 try:  # sound follows picture: snap impact effects onto the real motion peaks of the render
-                    import creative_qc as CQ
                     moved, n = CQ.snap_cues_to_motion(ep, pic)
                     L.event("sound", "fix", f"مزامنة المؤثرات مع الحركة الفعلية: نُقل {moved} من {n} مؤثر اصطدام/قفز إلى قمة الحركة الأقرب", tool="OpenCV motion peaks")
                 except Exception as e:
