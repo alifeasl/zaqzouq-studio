@@ -957,14 +957,18 @@ class Film:
         self.caps = Caps(workdir)
         self.dur = DUR
 
-    def draw(self, ctx, t, out_w=1920, out_h=1080):
-        z, cx, cy, sh = camera(t)
+    def draw(self, ctx, t, out_w=1920, out_h=1080, cam=None):
+        vertical = out_h > out_w
+        z, cx, cy, sh = (cam or camera)(t)
         zx, zy, zp = zaq(t)
         lx, lp = lulu(t)
         ctx.save()
-        k = out_w / W
+        k = out_h / H if vertical else out_w / W
+        if vertical:  # 9:16: the visible world is narrower, keep the camera inside the set
+            hw, hh = out_w / k / 2 / z, H / 2 / z
+            cx, cy = clamp(cx, hw, W - hw), clamp(cy, hh, H - hh)
         ctx.scale(k, k)
-        ctx.translate(W / 2 + math.sin(t * 90) * sh, H / 2 + math.cos(t * 77) * sh)
+        ctx.translate(out_w / k / 2 + math.sin(t * 90) * sh, H / 2 + math.cos(t * 77) * sh)
         ctx.scale(z, z)
         ctx.translate(-cx, -cy)
         self.bg.draw(ctx, t)
@@ -1026,9 +1030,9 @@ class Film:
         for a, b, who, ar, en in self.caps.items:
             if a <= t < b:
                 s = self.caps.surf(ar, en, who)
-                sc = (out_w / 1920) * 0.86 * max(0.02, ease_out_back(seg(t, a, a + 0.2)))
+                sc = (1.0 if vertical else (out_w / 1920) * 0.86) * max(0.02, ease_out_back(seg(t, a, a + 0.2)))
                 ctx.save()
-                ctx.translate(out_w / 2, out_h * 0.115)
+                ctx.translate(out_w / 2, out_h * (0.2 if vertical else 0.115))
                 ctx.scale(sc, sc)
                 ctx.translate(-s.get_width() / 2, -s.get_height() / 2)
                 ctx.set_source_surface(s, 0, 0)
@@ -1307,6 +1311,63 @@ def write_srt(path_ar, path_en):
                 f.write(f"{i}\n{ts(it[0])} --> {ts(it[1])}\n{it[k]}\n\n")
 
 
+# ------------------------------------------------------------------ vertical Short (9:16) cut from the episode
+SHORT_SEGS = [(0.0, T["l1"] + D["l1_alone"] + 0.05),                 # crash, the hat, "only you are left…"
+              (T["z2"] - 0.15, T["z2"] + D["z2_sorry"] + 0.25),       # "I'm sorry, Lulu…"
+              (T["z3"] - 0.1, T["l3"] + D["l3_yes"] + 0.3),           # "can I help?" … "yes!"
+              (T["flag"] + 0.0, T["flag"] + 1.6)]                     # payoff: the flag goes on
+
+
+def camera_v(t):
+    Z2, L2, Z3, L3 = T["z2"], T["l2"], T["z3"], T["l3"]
+    zc = (548.0, 470.0, 1.75)   # close on Zaqzouq sitting on the block
+    lc = (372.0, 455.0, 1.6)    # close on Lulu sitting
+    keys = [(0.0, (575.0, 470.0, 1.5)), (0.5, (585.0, 470.0, 1.5)), (0.85, (990.0, 500.0, 1.45)),
+            (1.5, (985.0, 500.0, 1.3)), (3.2, (850.0, 490.0, 1.18)), (4.1, (700.0, 490.0, 1.25)), (4.9, (640.0, 470.0, 1.35)),
+            (6.3, (840.0, 480.0, 1.45)), (7.3, (862.0, 500.0, 1.75)), (8.2, (862.0, 500.0, 1.75)),
+            (8.21, (400.0, 450.0, 1.55)), (T["l1"] + D["l1_alone"] + 0.1, (400.0, 450.0, 1.55)),
+            (Z2 - 0.2, zc), (Z2 + D["z2_sorry"] + 0.2, zc),                       # he apologises (close on him)
+            (Z3 - 0.11, zc), (Z3 + D["z3_help"] + 0.15, zc),                      # he offers help
+            (Z3 + D["z3_help"] + 0.16, lc), (L3 + 0.35, lc),                       # her answer comes (close on her)
+            (L3 + 0.9, (450.0, 440.0, 1.25)), (T["flag"] - 0.1, (560.0, 430.0, 1.45)), (T["end"], (560.0, 430.0, 1.45))]
+    cx, cy, z = K(t, keys)
+    sh = 7 * (1 - seg(t, T["hit"], T["hit"] + 0.3)) if T["hit"] <= t < T["hit"] + 0.3 else 0.0
+    return z, cx, cy, sh
+
+
+def render_short(film, out_mp4, w=1080, h=1920):
+    S = cairo.ImageSurface(cairo.FORMAT_ARGB32, w, h)
+    ctx = cairo.Context(S)
+    pic = out_mp4.replace(".mp4", "_picture.mp4")
+    ff = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "bgra", "-s", f"{w}x{h}", "-r", str(FPS),
+                           "-i", "-", "-c:v", "libx264", "-preset", "veryfast", "-crf", "19", "-pix_fmt", "yuv420p", pic], stdin=subprocess.PIPE)
+    for a, b in SHORT_SEGS:
+        for f in range(int(round((b - a) * FPS))):
+            t = a + f / FPS
+            ctx.set_source_rgb(1, 1, 1)
+            ctx.paint()
+            film.draw(ctx, t, w, h, cam=camera_v)
+            S.flush()
+            ff.stdin.write(bytes(S.get_data()))
+    ff.stdin.close()
+    assert ff.wait() == 0
+    # sound: the same cuts from the episode master, 25 ms fades at each join
+    y, sr = sf.read(os.path.join(OUT_DIR, "master.wav"), always_2d=True)
+    parts = []
+    for a, b in SHORT_SEGS:
+        n = int(round((b - a) * FPS)) * sr // FPS
+        c = y[int(a * sr):int(a * sr) + n].copy()
+        f = int(0.025 * sr)
+        c[:f] *= np.linspace(0, 1, f)[:, None]
+        c[-f:] *= np.linspace(1, 0, f)[:, None]
+        parts.append(c)
+    aw = out_mp4.replace(".mp4", "_audio.wav")
+    sf.write(aw, np.concatenate(parts), sr, subtype="PCM_24")
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", pic, "-i", aw, "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac",
+                    "-b:a", "256k", "-shortest", "-movflags", "+faststart", out_mp4], check=True)
+    return out_mp4
+
+
 if __name__ == "__main__":
     film = Film()
     cmd = sys.argv[1] if len(sys.argv) > 1 else "info"
@@ -1318,6 +1379,8 @@ if __name__ == "__main__":
         print(contact(film, ts, os.path.join(OUT_DIR, "preview.jpg")))
     elif cmd == "picture":
         print(film.render(os.path.join(OUT_DIR, "picture.mp4")))
+    elif cmd == "short":
+        print(render_short(film, os.path.join(OUT_DIR, SLUG + "_short1.mp4")))
     elif cmd == "sound":
         print(build_sound())
     elif cmd == "mux":

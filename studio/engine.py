@@ -546,8 +546,13 @@ class Episode:
         z, cx, cy, sh = self.camera(t)
         ctx.save()
         if vertical:
-            s = out_w / 1080 * 1.42 * (1 + (z - 1) * 0.35)
-            ctx.translate(out_w / 2 + math.sin(t * 90) * sh, out_h * 0.885 + math.cos(t * 77) * sh)
+            # 9:16: bring the cast toward the middle (x only) so they can be drawn big instead of small at the bottom
+            V = lambda x: 640 + (x - 640) * 0.62  # noqa: E731
+            A = {k: [V(v[0])] + list(v[1:]) for k, v in A.items()}
+            props = [(k_, V(x_), y_, r_, c_) for k_, x_, y_, r_, c_ in props]
+            fx = [(f[0], V(f[1])) + tuple(f[2:]) if f[0] in ("bang", "dizzy", "burst", "bush") else f for f in fx]
+            s = out_w / 1080 * 1.95 * (1 + (z - 1) * 0.35)
+            ctx.translate(out_w / 2 + math.sin(t * 90) * sh, out_h * 0.80 + math.cos(t * 77) * sh)
             ctx.scale(s, s)
             ctx.translate(-clamp(cx, 640, 660), -GY)
             ctx.rectangle(-400, -1400, W + 800, 1400)
@@ -617,20 +622,20 @@ class Episode:
             if f[0] == "big":
                 surf = self.txt.big(f[1], f[2])
                 s = max(0.02, ease_out_back(f[3])) * (sw / 1920) * (1.1 if vertical else 0.55)
-                self._blit(ctx, surf, sw * (0.5 if vertical else 0.84), out_h * (0.17 if vertical else 0.36), s, f[4])
+                self._blit(ctx, surf, sw * (0.5 if vertical else 0.84), out_h * (0.085 if vertical else 0.36), s, f[4])
             elif f[0] == "card":
                 surf = self.txt.card(f[1], f[2])
                 s = max(0.02, f[3]) * (sw / 1920) * (0.68 if vertical else 0.8)
-                self._blit(ctx, surf, sw / 2, out_h * (0.3 if vertical else 0.27), s, f[4])
+                self._blit(ctx, surf, sw / 2, out_h * (0.14 if vertical else 0.27), s, f[4])
             elif f[0] == "title":
                 surf = self.txt.card(self.spec["title_ar"], self.spec["title_en"])
                 s = max(0.02, f[1]) * (sw / 1920) * (0.68 if vertical else 0.8)
-                self._blit(ctx, surf, sw / 2, out_h * (0.3 if vertical else 0.3), s, f[2])
+                self._blit(ctx, surf, sw / 2, out_h * (0.14 if vertical else 0.3), s, f[2])
         for a, b, ar, en in self.captions:
             if a <= t < b:
                 surf = self.txt.caption(ar, en, 1080 if vertical else 1920)
                 s = max(0.02, ease_out_back(seg(t, a, a + 0.25))) * (sw / (1080 if vertical else 1920))
-                self._blit(ctx, surf, sw / 2, out_h * (0.38 if vertical else 0.115), s * (1 if vertical else 0.85), 1 - seg(t, b - 0.15, b))
+                self._blit(ctx, surf, sw / 2, out_h * (0.245 if vertical else 0.115), s * (1 if vertical else 0.85), 1 - seg(t, b - 0.15, b))
         for (a0, a1, rev) in ((0, 0.25, True), (self.dur - 0.5, self.dur, False)):
             if a0 <= t < a1:
                 v = seg(t, a0, a1)
