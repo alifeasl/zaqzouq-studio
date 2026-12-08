@@ -13,15 +13,15 @@
   "frozen_segments": 0
  },
  "fruit-counting_short1.mp4": {
-  "ok": false,
+  "ok": true,
   "duration_s": 28.5,
   "resolution": "1080x1920",
   "duration_ok": true,
   "res_ok": true,
   "audio_ok": true,
   "lufs": -14.0,
-  "true_peak_dbtp": 0.8,
-  "loudness_ok": false,
+  "true_peak_dbtp": -1.7,
+  "loudness_ok": true,
   "black_segments": 0,
   "frozen_segments": 0
  },
@@ -33,7 +33,7 @@
   "res_ok": true,
   "audio_ok": true,
   "lufs": -14.0,
-  "true_peak_dbtp": -2.4,
+  "true_peak_dbtp": -2.2,
   "loudness_ok": true,
   "black_segments": 0,
   "frozen_segments": 0
