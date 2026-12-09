@@ -1,0 +1,41 @@
+{
+ "stars-at-play.mp4": {
+  "ok": true,
+  "duration_s": 135.2,
+  "resolution": "1920x1080",
+  "duration_ok": true,
+  "res_ok": true,
+  "audio_ok": true,
+  "lufs": -14.0,
+  "true_peak_dbtp": -1.7,
+  "loudness_ok": true,
+  "black_segments": 0,
+  "frozen_segments": 0
+ },
+ "stars-at-play_short1.mp4": {
+  "ok": false,
+  "duration_s": 28.5,
+  "resolution": "1080x1920",
+  "duration_ok": true,
+  "res_ok": true,
+  "audio_ok": true,
+  "lufs": -14.0,
+  "true_peak_dbtp": -0.8,
+  "loudness_ok": false,
+  "black_segments": 0,
+  "frozen_segments": 0
+ },
+ "stars-at-play_short2.mp4": {
+  "ok": true,
+  "duration_s": 16.5,
+  "resolution": "1080x1920",
+  "duration_ok": true,
+  "res_ok": true,
+  "audio_ok": true,
+  "lufs": -14.0,
+  "true_peak_dbtp": -2.1,
+  "loudness_ok": true,
+  "black_segments": 0,
+  "frozen_segments": 0
+ }
+}
