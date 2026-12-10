@@ -54,5 +54,13 @@
   "uploaded_at": "2026-12-08",
   "via": "zapier-youtube (channel verified)",
   "note": "processed OK, 0:22 vertical, big-cast layout (balloons red/green/yellow), notify off"
+ },
+ "pencil-hero#short": {
+  "youtube_id": "6XriU6AQnwI",
+  "channel_id": "UCv-CEBh4qrO7xo8V6rFFO0A",
+  "privacy": "public",
+  "uploaded_at": "2026-12-10",
+  "via": "zapier-youtube (channel verified)",
+  "note": "owner-supplied vertical short 1:41, published at owner's request"
  }
 }
