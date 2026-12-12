@@ -1,0 +1,41 @@
+{
+ "balloon-colors.mp4": {
+  "ok": true,
+  "duration_s": 137.4,
+  "resolution": "1920x1080",
+  "duration_ok": true,
+  "res_ok": true,
+  "audio_ok": true,
+  "lufs": -14.0,
+  "true_peak_dbtp": -1.6,
+  "loudness_ok": true,
+  "black_segments": 0,
+  "frozen_segments": 0
+ },
+ "balloon-colors_short1.mp4": {
+  "ok": true,
+  "duration_s": 20.7,
+  "resolution": "1080x1920",
+  "duration_ok": true,
+  "res_ok": true,
+  "audio_ok": true,
+  "lufs": -14.0,
+  "true_peak_dbtp": -1.9,
+  "loudness_ok": true,
+  "black_segments": 0,
+  "frozen_segments": 0
+ },
+ "balloon-colors_short2.mp4": {
+  "ok": true,
+  "duration_s": 27.7,
+  "resolution": "1080x1920",
+  "duration_ok": true,
+  "res_ok": true,
+  "audio_ok": true,
+  "lufs": -14.0,
+  "true_peak_dbtp": -1.6,
+  "loudness_ok": true,
+  "black_segments": 0,
+  "frozen_segments": 0
+ }
+}
